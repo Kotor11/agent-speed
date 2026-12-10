@@ -224,7 +224,7 @@ public sealed partial class QuotaVendorService
         }
     }
 
-    /// <summary>The agent runs, the dashboard is open or the quota block shows the source (or an Antigravity server was seen).</summary>
+    /// <summary>The agent runs, the dashboard is open or the quota block shows the source.</summary>
     private bool Asks(QuotaRoute route, QuotaVendorRound round) =>
         round.AsksAsOpen(route) || route.Agents().Any(round.Running.Contains);
 
@@ -343,20 +343,12 @@ public sealed partial class QuotaVendorService
         {
             case QuotaCadence.Outcome.Success:
                 var observed = result.ObservedMs ?? round.NowMs;
-                var windows = result.Route == QuotaRoute.Antigravity
-                    ? AntigravitySummary.Keep(state.SignedIn ? state.Snapshot : null, result.Windows, observed)
-                    : result.Windows;
-                state.Snapshot = new QuotaSnapshot(result.Route.Source(), observed, windows);
+                state.Snapshot = new QuotaSnapshot(result.Route.Source(), observed, result.Windows);
                 state.Status = QuotaRouteStatus.Ok(observed);
-                if (result.Route == QuotaRoute.Antigravity)
-                {
-                    state.SignedIn = true;
-                }
-
                 break;
             case QuotaCadence.Outcome.Denied:
                 state.Status = QuotaRouteStatus.Denied(host);
-                if (result.Route == QuotaRoute.Antigravity || result.Route.ReadsBrowser())
+                if (result.Route.ReadsBrowser())
                 {
                     state.SignedIn = false;
                 }
@@ -364,11 +356,6 @@ public sealed partial class QuotaVendorService
                 break;
             default:
                 state.Status = QuotaRouteStatus.Of(QuotaStatusKind.Failed);
-                if (result.Route == QuotaRoute.Antigravity)
-                {
-                    state.SignedIn = false;
-                }
-
                 break;
         }
 

@@ -30,7 +30,6 @@ public sealed record QuotaSettings
 
     public bool Devin { get; init; } = true;
 
-
     public bool Kimi { get; init; } = true;
 
     public bool Gemini { get; init; } = true;
