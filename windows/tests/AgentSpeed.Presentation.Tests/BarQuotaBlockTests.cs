@@ -81,7 +81,8 @@ public class BarQuotaBlockTests
     [Fact]
     public void OnlyAQuotaSourceIsAChoice()
     {
-        Assert.Equal(13, QuotaSettings.Sources.Count);
+        Assert.DoesNotContain(SourceKind.Antigravity, QuotaSettings.Sources);
+        Assert.Null(BarQuotaSettings.Parse("antigravity"));
         Assert.Null((AppSettings.Default with { BarQuota = SourceKind.DeepSeek }).Validated().BarQuota);
         Assert.Equal(BarQuotaPercent.Used, (AppSettings.Default with { BarQuotaPercent = (BarQuotaPercent)7 }).Validated().BarQuotaPercent);
         Assert.Equal("off", BarQuotaSettings.Key(SourceKind.OpenCode));

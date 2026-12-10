@@ -43,7 +43,6 @@ public sealed class QuotaVendorServiceTests
         Assert.Equal(0, h.VariableReads);
         Assert.Equal(0, h.Keys.Reads);
         Assert.Equal(0, h.Browser.Reads);
-        Assert.Equal(0);
 
         // Once on, the same routes ask.
         readings = await h.RoundAsync(AllRoutes, dashboard: true, local: true);
@@ -68,7 +67,6 @@ public sealed class QuotaVendorServiceTests
         Assert.Equal(0, h.VariableReads);
         Assert.Equal(0, h.Keys.Reads);
         Assert.Equal(0, h.Browser.Reads);
-        Assert.Equal(0);
         foreach (var route in QuotaRoutes.All.Where(r => !r.IsLocal()))
         {
             Assert.Equal(QuotaStatusKind.NetworkOff, readings.Status(route)?.Kind);
@@ -111,11 +109,10 @@ public sealed class QuotaVendorServiceTests
         Assert.Single(h.Scripted.Requests);
         Assert.Equal(QuotaStatusKind.Ok, readings.Status(QuotaRoute.Kimi)?.Kind);
         Assert.Equal(QuotaStatusKind.NotRunning, readings.Status(QuotaRoute.Gemini)?.Kind);
-        Assert.Equal(0);
 
         readings = await h.RoundAsync(AllRoutes, running: none, shown: new HashSet<SourceKind> { SourceKind.QoderCli, SourceKind.Antigravity });
         Assert.Equal(1, h.Scripted.Count(QuotaHosts.Qoder));
-        Assert.Equal(1);
+        Assert.Equal(0, h.Scripted.Count(QuotaHosts.Loopback));
         Assert.Null(readings.Snapshot(SourceKind.Antigravity));
         Assert.NotNull(readings.Snapshot(SourceKind.QoderCli));
         Assert.Equal(QuotaStatusKind.NotRunning, readings.Status(QuotaRoute.Droid)?.Kind);
