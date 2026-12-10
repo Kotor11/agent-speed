@@ -924,6 +924,7 @@ internal sealed partial class MonitorCore : IDisposable
             TodayModes = frame.TodayModes,
             ObservedAtMs = _observedAtMs,
             Hosts = hosts,
+            OrbModelTokens = frame.OrbModelTokens,
             HostSources = hostSources,
         };
         _observedAtMs = null;

@@ -804,7 +804,10 @@ internal sealed partial class OrbManager : IDisposable
         surface.Scene.SetMoney(money);
         PushCharacter(entry);
         var info = money?.HoverLine ?? _loc.Format("today.summary", SpeedFormat.Tokens(reading.Today.Output), reading.Agents.Count);
-        surface.SetData(feed.Value, feed.Tier, feed.Title, reading.GeneratingSources, info, unavailableTitle);
+        var models = money is null && unavailableTitle is null ? feed.SpeedModels : Array.Empty<string>();
+        var caption = AgentSpeed.Core.Engine.OrbModelKey.Caption(models, _loc["orb.model.unknown"]);
+        var fullNames = caption is null ? null : string.Join(" + ", models.Select(m => m.Length == 0 ? _loc["orb.model.unknown"] : m));
+        surface.SetData(feed.Value, feed.Tier, feed.Title, reading.GeneratingSources, info, unavailableTitle, caption);
         surface.SetIdentity(orb.TrackedSources?.ToArray(), UnavailableOf(entry));
         entry.Window.SetDimmed(unavailableTitle is not null);
         entry.Window.NoteActivity(feed.Tier != SpeedTier.Idle);
@@ -822,11 +825,11 @@ internal sealed partial class OrbManager : IDisposable
         }
         else if (single && orb.TrackedSources is null)
         {
-            accessible = DisplayText.Accessibility(feed.Value, ThemeOf(orb).Text(feed.Title, _loc), _loc);
+            accessible = DisplayText.Accessibility(feed.Value, fullNames ?? ThemeOf(orb).Text(feed.Title, _loc), _loc);
         }
         else
         {
-            accessible = _loc.Format("a11y.orb.named", name, SpeedFormat.Speed(feed.Value), ThemeOf(orb).Text(feed.Title, _loc));
+            accessible = _loc.Format("a11y.orb.named", name, SpeedFormat.Speed(feed.Value), fullNames ?? ThemeOf(orb).Text(feed.Title, _loc));
         }
 
         var lines = unavailableTitle is null && surface.LinesVisible && orb.Style != OrbStyle.Character ? surface.LinesReading : null;
@@ -840,7 +843,7 @@ internal sealed partial class OrbManager : IDisposable
             accessible += DisplayText.SpokenSeparator(_loc) + cards;
         }
 
-        entry.Window.SetDiscHint(lines?.Content.Detail);
+        entry.Window.SetDiscHint(fullNames is null ? lines?.Content.Detail : lines?.Content.Detail is { } detail ? fullNames + "\n" + detail : fullNames);
 
         if (accessible != entry.PendingName)
         {

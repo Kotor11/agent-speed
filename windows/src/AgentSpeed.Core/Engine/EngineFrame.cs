@@ -49,6 +49,7 @@ internal sealed record EngineFrame(
     public LiveCost LiveCost { get; init; }
 
     /// <summary>The live cost rate of each source, indexed by <see cref="SourceKind"/>.</summary>
+    public IReadOnlyDictionary<OrbModelKey, Rate> OrbModelTokens { get; init; } = new Dictionary<OrbModelKey, Rate>();
     public LiveCost[] SourceLiveCost { get; init; } = [];
 
     /// <summary>Today's cost (METRICS 9.6) in total.</summary>

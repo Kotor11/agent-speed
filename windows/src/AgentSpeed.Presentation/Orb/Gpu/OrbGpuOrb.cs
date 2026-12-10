@@ -230,11 +230,11 @@ public sealed class OrbGpuOrb
     /// <param name="unavailableTitle">Every source is unavailable: the value reads an en dash and this title.</param>
     /// <returns>True when anything changed (the caller asks for a frame).</returns>
     public bool SetData(double now, double value, SpeedTier tier, SpeedTitle title, IReadOnlyList<SourceKind> generating, string infoLine,
-        string? unavailableTitle)
+        string? unavailableTitle, string? modelCaption = null)
     {
         var target = double.IsFinite(value) && value > 0 ? value : 0;
         if (target == _lastValue && tier == _lastTier && title == _lastTitle && infoLine == Readout.InfoLine
-            && unavailableTitle == _lastUnavailable && SameAgents(generating))
+            && modelCaption == Readout.ModelCaption && unavailableTitle == _lastUnavailable && SameAgents(generating))
         {
             return false;
         }
@@ -249,6 +249,7 @@ public sealed class OrbGpuOrb
         var unavailable = unavailableTitle is not null;
         Scene.SetTarget(unavailable ? 0 : value, unavailable ? SpeedTier.Idle : tier, unavailable ? SpeedTitle.Idle : title);
         Scene.SetAgents(unavailable ? [] : generating);
+        Readout.ModelCaption = modelCaption;
         Readout.InfoLine = unavailable ? string.Empty : infoLine;
         Readout.UnavailableTitle = unavailableTitle;
         _unavailable = unavailable;

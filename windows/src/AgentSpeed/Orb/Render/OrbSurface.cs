@@ -254,11 +254,11 @@ internal sealed class OrbSurface : FrameworkElement, IOrbFrameClient, IOrbSurfac
 
     /// <param name="unavailableTitle">Every source is unavailable: the value reads an en dash and this title.</param>
     public void SetData(double value, SpeedTier tier, SpeedTitle title, IReadOnlyList<SourceKind> generating, string infoLine,
-        string? unavailableTitle)
+        string? unavailableTitle, string? modelCaption = null)
     {
         var target = double.IsFinite(value) && value > 0 ? value : 0;
         if (target == _lastValue && tier == _lastTier && title == _lastTitle && infoLine == _readout.InfoLine
-            && unavailableTitle == _lastUnavailable && generating.SequenceEqual(_lastAgents))
+            && modelCaption == _readout.ModelCaption && unavailableTitle == _lastUnavailable && generating.SequenceEqual(_lastAgents))
         {
             return;
         }
@@ -274,7 +274,9 @@ internal sealed class OrbSurface : FrameworkElement, IOrbFrameClient, IOrbSurfac
             unavailableTitle is null ? title : SpeedTitle.Idle);
         Scene.SetAgents(unavailableTitle is null ? generating : []);
         var unavailable = unavailableTitle is not null;
+        _readout.ModelCaption = modelCaption;
         _readout.InfoLine = unavailable ? string.Empty : infoLine;
+        _readoutBelow.ModelCaption = modelCaption;
         _readoutBelow.InfoLine = _readout.InfoLine;
         var marker = unavailable ? ("–", unavailableTitle!) : ((string, string)?)null;
         _readout.Unavailable = marker;

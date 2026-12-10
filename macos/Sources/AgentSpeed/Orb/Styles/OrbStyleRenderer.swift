@@ -17,6 +17,7 @@ struct OrbContent {
     var latinTracking: Bool
     var language: AppLanguage
     var generating: [SourceKind]
+    var hasModelCaption = false
     /// The readout is drawn only on the floating orb; the dashboard shows its own numbers.
     var showsReadout: Bool
     var style: OrbStyleKind = .led

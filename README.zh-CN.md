@@ -4,7 +4,9 @@
 
 # Agent Speed
 
-本 fork 的 macOS 和 Windows 版移除了 Antigravity 配额查询。T3 Code 的速度指标仍从本地会话记录读取。Linux 版沿用上游实现。
+本 fork 的 macOS 和 Windows 版移除了 Antigravity 配额查询。T3 Code 的速度指标仍从本地会话记录读取。Linux 桌面版沿用上游实现。
+
+测速时，悬浮球在数字下方显示当前模型。多个模型同时贡献速度时，`Σ GPT-5.3 +1` 表示合计值，其中 GPT-5.3 贡献最多，另有一个模型；把鼠标停在球上可以看完整名单。模型名来自计算该速度的同一时间窗口。
 
 **看见你的 AI agent 全速奔跑。** 为 Codex、Claude Code、Claude Desktop、DSH（DeepSeek Harness）、OpenCode、Gemini CLI、omp、Antigravity、WorkBuddy、WorkBuddy AI、ZCode、Kimi Code CLI 与 Grok Build 打造的原生实时 token 速度仪表——空闲时安静，冲到红线时全面燃烧。
 

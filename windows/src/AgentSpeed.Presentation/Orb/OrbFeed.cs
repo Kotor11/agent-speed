@@ -43,6 +43,8 @@ public sealed class OrbFeed
 
     public SubsetReading Reading { get; private set; } = OrbSubset.Reading(SpeedSnapshot.Empty, null);
 
+    public string[] SpeedModels { get; private set; } = [];
+
     public double Value { get; private set; }
 
     /// <summary>tok/s or the money unit (DESIGN 9); heat, tiers and titles always follow tokens.</summary>
@@ -111,6 +113,7 @@ public sealed class OrbFeed
     {
         ArgumentNullException.ThrowIfNull(snapshot);
         Reading = OrbSubset.Reading(snapshot, Sources, Hosts);
+        SpeedModels = AgentSpeed.Core.Engine.OrbModelKey.Ranked(snapshot.OrbModelTokens, Sources, Hosts, Metric);
         Money = Unit == OrbUnit.Cost && !Character && Cost is { } cost
             ? cost.Live(Previewing ? PreviewReading(Reading.Live.Output) : OrbSubset.Cost(snapshot, Sources, Hosts, cost.Billable), Reading.Agents.Count)
             : null;

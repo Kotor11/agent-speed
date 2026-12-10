@@ -76,6 +76,8 @@ internal sealed class ReadoutLayer
     public ContainerVisual Root { get; } = new();
 
     /// <summary>Text replacing the value when every source is unavailable (an en dash), with its title.</summary>
+    public string? ModelCaption { get; set; }
+
     public (string Value, string Title)? Unavailable { get; set; }
 
     /// <summary>The hover info line (<c>today.summary</c> over the orb's sources).</summary>
@@ -225,7 +227,7 @@ internal sealed class ReadoutLayer
         var tracking = _texts.Latin ? 1.6 * s / 148 * titleSize / (0.062 * s) : 0;
         var maxWidth = _layout.TitleMaxWidth * s;
         var y = c.Y + _layout.TitleBaseline * s;
-        var hover = unavailable is null ? scene.HoverBlend : 0;
+        var hover = unavailable is null && ModelCaption is null ? scene.HoverBlend : 0;
         var transition = scene.TitleTransition;
         var heatBucket = Math.Round(Math.Max(heat, 0.08) * 31) / 31;
 
@@ -244,6 +246,12 @@ internal sealed class ReadoutLayer
         if (unavailable is { } u)
         {
             var drawing = Fitted(u.Title, _palette.Secondary);
+            _title.Show(drawing, c.X - drawing.Width / 2, y, 1);
+            _titleOut.Hide();
+        }
+        else if (ModelCaption is { } caption)
+        {
+            var drawing = Fitted(caption, TitleColor(scene.Title));
             _title.Show(drawing, c.X - drawing.Width / 2, y, 1);
             _titleOut.Hide();
         }

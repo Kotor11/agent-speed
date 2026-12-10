@@ -76,6 +76,8 @@ final class OrbRuntime {
         let metric = settings.metric
         let set = isPreviewing ? nil : sourceSet
         let reading = OrbSubset.reading(snapshot, sources: set, hosts: isPreviewing ? nil : hostSet)
+        let models = OrbModelKey.ranked(snapshot.orbModelTokens, sources: set, hosts: isPreviewing ? nil : hostSet, metric: metric)
+        if models != feed.speedModels { feed.speedModels = models }
         self.reading = reading
         updateMoney(snapshot, reading: reading, cost: cost, isPreviewing: isPreviewing)
         let redline = redline(for: metric, settings: settings)

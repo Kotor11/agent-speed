@@ -186,6 +186,7 @@ struct SpeedEngine: Sendable {
             sourceLive: window.bySource,
             sourceLiveEstimated: window.estimatedBySource,
             liveCost: window.cost,
+            orbModelTokens: window.orbModelTokens,
             sourceLiveCost: window.costBySource,
             intelligence: listing.intelligence,
             sourceIntelligence: listing.sourceIntelligence,

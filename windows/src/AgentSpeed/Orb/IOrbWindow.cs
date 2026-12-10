@@ -40,7 +40,7 @@ internal interface IOrbSurface
     void SetIdentity(IReadOnlyList<SourceKind>? sources, SourceSet unavailable);
 
     /// <param name="unavailableTitle">Every source is unavailable: the value reads an en dash and this title.</param>
-    void SetData(double value, SpeedTier tier, SpeedTitle title, IReadOnlyList<SourceKind> generating, string infoLine, string? unavailableTitle);
+    void SetData(double value, SpeedTier tier, SpeedTitle title, IReadOnlyList<SourceKind> generating, string infoLine, string? unavailableTitle, string? modelCaption = null);
 
     void SetHover(bool hovering);
 

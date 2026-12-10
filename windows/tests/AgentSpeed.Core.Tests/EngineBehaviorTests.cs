@@ -11,6 +11,26 @@ public sealed class EngineBehaviorTests
     private const string Agent = "a1";
 
     [Fact]
+    public void OrbShowsTheModelsInItsSpeedWindow()
+    {
+        var engine = new SpeedEngine(Day1);
+        var a = Response("first", Day1, Day1 + 1000, 60, 0) with { Model = "Model A" };
+        var b = Response("second", Day1 + 1000, Day1 + 2000, 30, 300) with { Model = "Model B" };
+        engine.Upsert(a, isCompletion: true, seeded: false);
+        engine.Upsert(b, isCompletion: true, seeded: false);
+        var window = engine.Compute(Day1 + 2000, Day1, observeLive: false);
+        Assert.Equal(30, window.Live.Output);
+        Assert.Equal(["Model A", "Model B"], OrbModelKey.Ranked(window.OrbModelTokens, null, null, SpeedMetric.Output));
+        Assert.Equal(["Model B", "Model A"], OrbModelKey.Ranked(window.OrbModelTokens, null, null, SpeedMetric.Total));
+        Assert.Empty(OrbModelKey.Ranked(window.OrbModelTokens, null, new HashSet<string> { "elsewhere" }, SpeedMetric.Output));
+        Assert.Empty(OrbModelKey.Ranked(window.OrbModelTokens, SourceSet.Of(SourceKind.Antigravity), null, SpeedMetric.Output));
+        Assert.Equal("Σ Model A +1", OrbModelKey.Caption(["Model A", "Model B"], "?"));
+        Assert.Equal("?", OrbModelKey.Caption([""], "?"));
+        var idle = engine.Compute(Day1 + 6000, Day1, observeLive: false);
+        Assert.Null(OrbModelKey.Caption(OrbModelKey.Ranked(idle.OrbModelTokens, null, null, SpeedMetric.Output), "?"));
+    }
+
+    [Fact]
     public void DayRolloverRestartsTodayTotalsAndPeak()
     {
         var engine = new SpeedEngine(Day1);

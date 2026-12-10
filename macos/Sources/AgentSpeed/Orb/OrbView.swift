@@ -167,19 +167,22 @@ enum OrbContentBuilder {
         let titles = model.titles
         let theme = theme ?? titles.general
         let money = feed.money
+        let names = money == nil && feed.unavailableTitleKey == nil ? feed.speedModels : []
+        let caption = OrbModelKey.caption(names, unknown: l10n("orb.model.unknown"))
         return OrbContent(
             diameter: diameter,
             tokens: dark ? .dark : .light,
             increaseContrast: contrast || model.accessibility.increaseContrast,
             reduceTransparency: model.accessibility.reduceTransparency,
             unit: money?.unit ?? l10n("unit.tokS"),
-            titleLabel: titles.label(gauge.title, in: theme, l10n: l10n),
-            previousTitleLabel: titles.label(gauge.previousTitle, in: theme, l10n: l10n),
+            titleLabel: caption ?? titles.label(gauge.title, in: theme, l10n: l10n),
+            previousTitleLabel: caption ?? titles.label(gauge.previousTitle, in: theme, l10n: l10n),
             infoLine: money?.hoverLine ?? l10n("today.summary", SpeedFormat.tokens(feed.todayTokens), feed.agentCount),
             peakLabel: l10n("peak.new"),
             latinTracking: l10n.language.usesLatinCase,
             language: l10n.language,
             generating: feed.generating,
+            hasModelCaption: caption != nil,
             showsReadout: showsReadout,
             style: style,
             bezel: feed.bezel,

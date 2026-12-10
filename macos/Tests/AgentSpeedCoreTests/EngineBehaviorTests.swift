@@ -11,6 +11,26 @@ struct EngineBehaviorTests {
                        usage: TokenUsage(input: input, output: output))
     }
 
+    @Test func orbShowsTheModelsInItsSpeedWindow() {
+        var engine = SpeedEngine()
+        var a = Self.record("first", start: Self.base, end: Self.base + 1000, output: 60)
+        a.model = "Model A"
+        var b = Self.record("second", start: Self.base + 1000, end: Self.base + 2000, input: 300, output: 30)
+        b.model = "Model B"
+        for record in [a, b] { engine.upsert(record, project: "p", isCompletion: true, emitsEvents: false) }
+        let window = engine.advance(nowMs: Self.base + 2000, todayStartMs: Self.base, emitsEvents: false)
+        let tokens = window.orbModelTokens
+        #expect(window.live.output == 30)
+        #expect(OrbModelKey.ranked(tokens, sources: nil, hosts: nil, metric: .output) == ["Model A", "Model B"])
+        #expect(OrbModelKey.ranked(tokens, sources: nil, hosts: nil, metric: .total) == ["Model B", "Model A"])
+        #expect(OrbModelKey.ranked(tokens, sources: nil, hosts: ["elsewhere"], metric: .output).isEmpty)
+        #expect(OrbModelKey.ranked(tokens, sources: SourceSet(.antigravity), hosts: nil, metric: .output).isEmpty)
+        #expect(OrbModelKey.caption(["Model A", "Model B"], unknown: "?") == "Σ Model A +1")
+        #expect(OrbModelKey.caption([""], unknown: "?") == "?")
+        let idle = engine.advance(nowMs: Self.base + 6000, todayStartMs: Self.base, emitsEvents: false)
+        #expect(OrbModelKey.caption(OrbModelKey.ranked(idle.orbModelTokens, sources: nil, hosts: nil, metric: .output), unknown: "?") == nil)
+    }
+
     @Test func dayRolloverRestartsToday() {
         var engine = SpeedEngine()
         let dayOne = Self.base

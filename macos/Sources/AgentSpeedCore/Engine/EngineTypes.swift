@@ -127,6 +127,7 @@ struct EngineOutput: Sendable {
     var sourceLiveEstimated: [SourceKind: Rate]
     /// The live cost rate (METRICS 9.5), in total and per source.
     var liveCost: LiveCost = .zero
+    var orbModelTokens: [OrbModelKey: Rate] = [:]
     var sourceLiveCost: [SourceKind: LiveCost] = [:]
     /// The thinking sums and the highest performance score of the listed agents (METRICS 6.9), in total and per source.
     var intelligence: IntelligenceSums = .zero

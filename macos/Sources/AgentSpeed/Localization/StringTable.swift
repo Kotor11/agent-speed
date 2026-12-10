@@ -574,6 +574,7 @@ enum StringTable {
         "modes.history.empty": Entry("這段期間沒有記錄到這項資訊", "这段期间没有记录到这项信息", "Nothing recorded for this range", "この期間の記録はありません"),
         "modes.history.title": Entry("推理強度與加速", "推理强度与加速", "Effort and speed", "推論の強さと高速化"),
         "modes.unrecorded": Entry("未記錄", "未记录", "Not recorded", "記録なし"),
+        "orb.model.unknown": Entry("未知模型", "未知模型", "Unknown model", "不明なモデル"),
         "orbs.add": Entry("新增懸浮窗", "新增悬浮窗", "Add Orb", "オーブを追加"),
         "orbs.advanced": Entry("進階", "高级", "Advanced", "詳細設定"),
         "orbs.allNote": Entry("面板與%@一律顯示全部來源。", "面板与%@始终显示全部来源。", "The dashboard and the %@ always show every source.", "ダッシュボードと%@には常にすべてのソースが表示されます。"),

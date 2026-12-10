@@ -383,7 +383,7 @@ final class OrbReadoutBuilder {
 
     private func addLabels(_ scene: inout OrbScene, _ frame: OrbFrame, layout: OrbReadoutLayout, line: CGFloat,
                            palette: OrbReadoutPalette, clip: OrbTextClip) {
-        let hover = frame.unavailable ? 0 : hoverAmount
+        let hover = frame.unavailable || frame.content.hasModelCaption ? 0 : hoverAmount
         let labelAlpha = 1 - hover
         let x = frame.center.x
         let size = max(Self.textFloor, layout.titleSize * frame.s)

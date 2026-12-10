@@ -87,6 +87,8 @@ public sealed class OrbReadoutDraw
     public double ValueWidth { get; private set; }
 
     /// <summary>Set when every source of the orb is unavailable: the value reads an en dash and this title.</summary>
+    public string? ModelCaption { get; set; }
+
     public string? UnavailableTitle { get; set; }
 
     /// <summary>
@@ -501,7 +503,7 @@ public sealed class OrbReadoutDraw
     {
         var s = ctx.Size;
         var unavailable = UnavailableTitle is not null;
-        var hover = unavailable ? 0 : scene.HoverBlend;
+        var hover = unavailable || ModelCaption is not null ? 0 : scene.HoverBlend;
         var labelAlpha = 1 - hover;
         var size = OrbReadoutLayout.TextSize(layout.TitleSize, s);
         var tracking = _strings.Latin ? 1.6 * ctx.Unit * size / (0.062 * s) : 0;
@@ -514,6 +516,10 @@ public sealed class OrbReadoutDraw
             {
                 Title(list, ctx, UnavailableTitle!, colors.Title ?? Secondary(ctx), line, 0, labelAlpha, size, tracking, limit, sigma, colors.Shadow,
                     clip);
+            }
+            else if (ModelCaption is { } caption)
+            {
+                Title(list, ctx, caption, TitleColor(ctx, scene, scene.Title, colors), line, 0, labelAlpha, size, 0, limit, sigma, colors.Shadow, clip);
             }
             else
             {

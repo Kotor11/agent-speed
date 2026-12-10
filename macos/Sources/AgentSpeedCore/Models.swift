@@ -318,6 +318,7 @@ public enum MonitorWarning: Equatable, Sendable {
 }
 
 public struct SpeedSnapshot: Equatable, Sendable {
+    public var orbModelTokens: [OrbModelKey: Rate] = [:]
     public var timestamp: Date
     public var state: MonitorState
     public var live: Rate

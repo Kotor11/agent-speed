@@ -24,6 +24,16 @@ enum PreviewRenderer {
         GaugeChecks.run(into: directory)
         if wants("nameplates") { NameplatePreviews.render(model: model, into: directory) }
 
+        if wants("orbmodels") {
+            let cases = [("single", ["Gemini 3.1 Pro (High)"]), ("multi", ["GPT-5.3 Codex", "Gemini Flash"])]
+            for (key, names) in cases {
+                if let image = SurfacePreviews.stageImage(model: model, style: .led, size: 148, dark: true, value: 33,
+                                                          configure: { $0.feed.speedModels = names }) {
+                    PreviewSnapshot.write(image, to: directory.appendingPathComponent("orb-model-" + key + ".png"))
+                }
+            }
+        }
+
         if wants("orb") {
             SurfacePreviews.renderOrbs(model: model, into: directory)
         }

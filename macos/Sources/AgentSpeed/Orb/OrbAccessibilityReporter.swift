@@ -41,6 +41,7 @@ final class OrbAccessibilityReporter {
     private func observe() {
         let gauge = runtime.feed.gauge
         _ = (gauge.readoutValue, gauge.title, runtime.feed.unavailableTitleKey, model.l10n.language)
+        _ = runtime.feed.speedModels
         _ = (runtime.feed.money, runtime.feed.unit, runtime.feed.lines, runtime.feed.characterReadings)
         // 額度's reset times move on each minute.
         _ = model.quota.minuteMs
@@ -70,7 +71,11 @@ final class OrbAccessibilityReporter {
         let gauge = runtime.feed.gauge
         let orbs = model.orbs
         let speed = SpeedFormat.speed(gauge.readoutValue)
-        let title = model.titles.text(gauge.title, in: model.titles.theme(forOrb: runtime.config), l10n: l10n)
+        let models = runtime.feed.money == nil && !runtime.isUnavailable ? runtime.feed.speedModels : []
+        let fullNames = models.map { $0.isEmpty ? l10n("orb.model.unknown") : $0 }.joined(separator: " + ")
+        let hint = fullNames.isEmpty ? nil : fullNames
+        if host.toolTip != hint { host.toolTip = hint }
+        let title = hint ?? model.titles.text(gauge.title, in: model.titles.theme(forOrb: runtime.config), l10n: l10n)
         let single = orbs.orbs.count == 1 && runtime.config.sources.isAll
         var label: String
         var value: String

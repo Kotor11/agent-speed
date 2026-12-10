@@ -307,6 +307,8 @@ public sealed record SpeedSnapshot(
         ? HostSubsetPeaks.TryGetValue(key, out var hostPeak) ? hostPeak : null
         : SubsetPeaks.TryGetValue(key.Sources, out var peak) ? peak : null;
 
+    public IReadOnlyDictionary<Engine.OrbModelKey, Rate> OrbModelTokens { get; init; } = new Dictionary<Engine.OrbModelKey, Rate>();
+
     public static SpeedSnapshot Empty { get; } = new(
         DateTimeOffset.MinValue,
         MonitorState.Starting(0),

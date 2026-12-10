@@ -16,6 +16,7 @@ enum OrbFeedEvent: Equatable {
 final class OrbFeed {
     let gauge: LiveGauge
     /// Sources of the generating agents (agent dots), in agents order.
+    var speedModels: [String] = []
     var generating: [SourceKind] = []
     /// Today's tokens of the selected metric and the number of agents (hover info line).
     var todayTokens = 0

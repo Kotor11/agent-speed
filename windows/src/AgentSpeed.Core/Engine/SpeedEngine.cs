@@ -277,6 +277,13 @@ internal sealed class SpeedEngine
         var intelligence = new IntelligenceSums[SourceCount];
         var agentIntelligence = new Dictionary<string, IntelligenceSums>(StringComparer.Ordinal);
         var modelIntelligence = new Dictionary<ModelSumKey, IntelligenceSums>();
+        var orbModelTokens = new Dictionary<OrbModelKey, Rate>();
+        void AddModel(string host, SourceKind source, string? model, double output, double total)
+        {
+            var key = new OrbModelKey(host, source, model?.Trim() ?? string.Empty);
+            var old = orbModelTokens.GetValueOrDefault(key);
+            orbModelTokens[key] = new Rate(old.Output + output, old.Total + total);
+        }
         var cells = TracksCells ? new LiveCells() : null;
 
         // Every contribution counts for its source, its own agent and its model (METRICS 6.9, Live thinking).
@@ -321,6 +328,7 @@ internal sealed class SpeedEngine
                 var response = stored.Response;
                 var fraction = (double)overlap / stored.Interval.DurationMs;
                 var output = response.Tokens.Output * fraction;
+                AddModel(response.Host, response.Source, response.Model, output, response.Tokens.Total * fraction);
                 measured.Add(response.Source, response.AgentId, output, response.Tokens.Total * fraction);
                 if (response.CostMicroUsd is { } cost)
                 {
@@ -352,6 +360,7 @@ internal sealed class SpeedEngine
         void AddEstimate(SourceKind source, string host, string agentId, SpeedPair reference, long overlap, string? model, string? provider)
         {
             var output = reference.Output * overlap / 1000.0;
+            AddModel(host, source, model, output, reference.Total * overlap / 1000.0);
             estimated.Add(source, agentId, output, reference.Total * overlap / 1000.0);
             if (reference.CostRate is { } rate)
             {
@@ -471,6 +480,7 @@ internal sealed class SpeedEngine
             _today.UnfinalizedCount)
         {
             LiveCost = liveCost,
+            OrbModelTokens = orbModelTokens,
             SourceLiveCost = sourceLiveCost,
             TodayCost = _today.Cost,
             TodayModes = _today.Modes,

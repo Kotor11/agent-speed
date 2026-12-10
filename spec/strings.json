@@ -12,6 +12,12 @@
     "en": "tok/s",
     "ja": "tok/s"
   },
+  "orb.model.unknown": {
+    "zh-Hant": "未知模型",
+    "zh-Hans": "未知模型",
+    "en": "Unknown model",
+    "ja": "不明なモデル"
+  },
   "tier.idle": {
     "zh-Hant": "待機",
     "zh-Hans": "待机",

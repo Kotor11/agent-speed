@@ -136,6 +136,7 @@ struct LiveWindow: Sendable {
     private(set) var bySource: [SourceKind: Rate] = [:]
     /// The estimated part of `bySource` (unmeasured and in-flight).
     private(set) var estimatedBySource: [SourceKind: Rate] = [:]
+    private(set) var orbModelTokens: [OrbModelKey: Rate] = [:]
     private(set) var byAgent: [String: Rate] = [:]
     private(set) var estimates: [InFlightEstimate] = []
     /// METRICS 9.5, in the same units as the rates (per second).
@@ -170,6 +171,7 @@ struct LiveWindow: Sendable {
         var estimated = Rate.zero
         var sourceTokens: [SourceKind: Rate] = [:]
         var estimatedSourceTokens: [SourceKind: Rate] = [:]
+        orbModelTokens.removeAll(keepingCapacity: true)
         var agentTokens: [String: Rate] = [:]
         // Cost in micro-USD and known output tokens inside the window, before dividing by its length.
         var sourceCost: [SourceKind: LiveCost] = [:]
@@ -190,6 +192,7 @@ struct LiveWindow: Sendable {
             let share = Double(overlap) / Double(response.durationMs)
             let tokens = Rate(output: response.output * share, total: response.total * share)
             measured.add(tokens)
+            orbModelTokens[OrbModelKey(host: response.record.host, source: response.record.source, model: response.record.model), default: .zero].add(tokens)
             sourceTokens[response.record.source, default: .zero].add(tokens)
             agentTokens[response.record.agentId, default: .zero].add(tokens)
             addIntelligence(
@@ -218,6 +221,7 @@ struct LiveWindow: Sendable {
             guard overlap > 0 else { return }
             let tokens = Rate(output: estimate.speed.output * overlap, total: estimate.speed.total * overlap)
             estimated.add(tokens)
+            orbModelTokens[OrbModelKey(host: estimate.host, source: estimate.source, model: estimate.model.model), default: .zero].add(tokens)
             sourceTokens[estimate.source, default: .zero].add(tokens)
             estimatedSourceTokens[estimate.source, default: .zero].add(tokens)
             agentTokens[estimate.agentId, default: .zero].add(tokens)

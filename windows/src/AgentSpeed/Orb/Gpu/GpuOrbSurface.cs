@@ -243,9 +243,9 @@ internal sealed class GpuOrbSurface : IOrbSurface, IOrbFrameClient, IDisposable
         }
     }
 
-    public void SetData(double value, SpeedTier tier, SpeedTitle title, IReadOnlyList<SourceKind> generating, string infoLine, string? unavailableTitle)
+    public void SetData(double value, SpeedTier tier, SpeedTitle title, IReadOnlyList<SourceKind> generating, string infoLine, string? unavailableTitle, string? modelCaption = null)
     {
-        if (_orb.SetData(Now(), value, tier, title, generating, infoLine, unavailableTitle))
+        if (_orb.SetData(Now(), value, tier, title, generating, infoLine, unavailableTitle, modelCaption))
         {
             _clock.Kick(this);
         }
