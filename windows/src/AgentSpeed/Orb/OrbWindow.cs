@@ -152,9 +152,9 @@ internal sealed class OrbWindow : Window, IOrbWindow
     {
     }
 
-    /// <summary>The WPF fallback draws no two-line readout, so it has nothing to explain.</summary>
     public void SetDiscHint(string? hint)
     {
+        if (!Equals(Surface.ToolTip, hint)) Surface.ToolTip = hint;
     }
 
     event EventHandler? IOrbWindow.UnitToggleRequested

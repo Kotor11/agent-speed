@@ -24,8 +24,12 @@ public struct OrbModelKey: Hashable, Sendable {
 
     public static func caption(_ models: [String], unknown: String) -> String? {
         guard let first = models.first else { return nil }
-        let name = first.isEmpty ? unknown : first
         let limit = models.count > 1 ? 13 : 19
+        var name = first.isEmpty ? unknown : first
+        // Antigravity appends a reasoning level to some display names. Keep the model itself legible.
+        if name.count > limit, let suffix = [" (low)", " (medium)", " (high)", " (minimal)", " (max)"].first(where: { name.lowercased().hasSuffix($0) }) {
+            name.removeLast(suffix.count)
+        }
         let compact = name.count <= limit ? name : String(name.prefix(limit - 6)) + "…" + String(name.suffix(5))
         return models.count == 1 ? compact : "Σ " + compact + " +" + String(models.count - 1)
     }

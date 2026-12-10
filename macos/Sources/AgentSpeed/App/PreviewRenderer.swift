@@ -28,7 +28,10 @@ enum PreviewRenderer {
             let cases = [("single", ["Gemini 3.1 Pro (High)"]), ("multi", ["GPT-5.3 Codex", "Gemini Flash"])]
             for (key, names) in cases {
                 if let image = SurfacePreviews.stageImage(model: model, style: .led, size: 148, dark: true, value: 33,
-                                                          configure: { $0.feed.speedModels = names }) {
+                                                          configure: { stage in
+                    stage.feed.speedModels = names
+                    TrafficOrbPreviews.show(stage, rx: 65_700, tx: 1_070)
+                }) {
                     PreviewSnapshot.write(image, to: directory.appendingPathComponent("orb-model-" + key + ".png"))
                 }
             }

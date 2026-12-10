@@ -25,6 +25,7 @@ struct EngineBehaviorTests {
         #expect(OrbModelKey.ranked(tokens, sources: nil, hosts: nil, metric: .total) == ["Model B", "Model A"])
         #expect(OrbModelKey.ranked(tokens, sources: nil, hosts: ["elsewhere"], metric: .output).isEmpty)
         #expect(OrbModelKey.ranked(tokens, sources: SourceSet(.antigravity), hosts: nil, metric: .output).isEmpty)
+        #expect(OrbModelKey.caption(["Gemini 3.1 Pro (High)"], unknown: "?") == "Gemini 3.1 Pro")
         #expect(OrbModelKey.caption(["Model A", "Model B"], unknown: "?") == "Σ Model A +1")
         #expect(OrbModelKey.caption([""], unknown: "?") == "?")
         let idle = engine.advance(nowMs: Self.base + 6000, todayStartMs: Self.base, emitsEvents: false)

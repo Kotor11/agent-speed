@@ -76,7 +76,9 @@ final class OrbRuntime {
         let metric = settings.metric
         let set = isPreviewing ? nil : sourceSet
         let reading = OrbSubset.reading(snapshot, sources: set, hosts: isPreviewing ? nil : hostSet)
-        let models = OrbModelKey.ranked(snapshot.orbModelTokens, sources: set, hosts: isPreviewing ? nil : hostSet, metric: metric)
+        let included = reading.unavailable.isEmpty ? set : (set ?? .everything).subtracting(SourceSet(reading.unavailable))
+        let models = reading.state == .available && reading.live.value(for: metric) > 0
+            ? OrbModelKey.ranked(snapshot.orbModelTokens, sources: included, hosts: isPreviewing ? nil : hostSet, metric: metric) : []
         if models != feed.speedModels { feed.speedModels = models }
         self.reading = reading
         updateMoney(snapshot, reading: reading, cost: cost, isPreviewing: isPreviewing)

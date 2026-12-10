@@ -5,6 +5,8 @@ namespace AgentSpeed.Core.Engine;
 /// <summary>Tokens in the dial's live window, grouped before division by the common window length.</summary>
 public readonly record struct OrbModelKey(string Host, SourceKind Source, string Model)
 {
+    private static readonly string[] ReasoningSuffixes = [" (low)", " (medium)", " (high)", " (minimal)", " (max)"];
+
     public static string[] Ranked(IReadOnlyDictionary<OrbModelKey, Rate> tokens, SourceSet? sources, IReadOnlySet<string>? hosts, SpeedMetric metric)
     {
         var totals = new Dictionary<string, double>(StringComparer.Ordinal);
@@ -24,6 +26,12 @@ public readonly record struct OrbModelKey(string Host, SourceKind Source, string
         var limit = models.Count > 1 ? 13 : 19;
         if (name.Length > limit)
         {
+            foreach (var suffix in ReasoningSuffixes)
+            {
+                if (!name.EndsWith(suffix, StringComparison.OrdinalIgnoreCase)) continue;
+                name = name[..^suffix.Length];
+                break;
+            }
             var indices = StringInfo.ParseCombiningCharacters(name);
             if (indices.Length > limit) name = name[..indices[limit - 6]] + "…" + name[indices[^5]..];
         }

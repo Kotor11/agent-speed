@@ -24,6 +24,7 @@ public sealed class EngineBehaviorTests
         Assert.Equal(["Model B", "Model A"], OrbModelKey.Ranked(window.OrbModelTokens, null, null, SpeedMetric.Total));
         Assert.Empty(OrbModelKey.Ranked(window.OrbModelTokens, null, new HashSet<string> { "elsewhere" }, SpeedMetric.Output));
         Assert.Empty(OrbModelKey.Ranked(window.OrbModelTokens, SourceSet.Of(SourceKind.Antigravity), null, SpeedMetric.Output));
+        Assert.Equal("Gemini 3.1 Pro", OrbModelKey.Caption(["Gemini 3.1 Pro (High)"], "?"));
         Assert.Equal("Σ Model A +1", OrbModelKey.Caption(["Model A", "Model B"], "?"));
         Assert.Equal("?", OrbModelKey.Caption([""], "?"));
         var idle = engine.Compute(Day1 + 6000, Day1, observeLive: false);

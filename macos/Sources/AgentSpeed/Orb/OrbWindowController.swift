@@ -60,6 +60,7 @@ final class OrbWindowController {
     private var figureClick = SingleClickRule(doubleClickInterval: NSEvent.doubleClickInterval)
     private var figureClickTimer: Timer?
     private var unitHovered = false
+    private var unitToolTipTag: Int?
     private var unitHoverTimer: Timer?
 
     private var drag: OrbDragSession?
@@ -529,8 +530,8 @@ final class OrbWindowController {
             host.cursor = cursor
             cursor.set()
         }
-        host.removeAllToolTips()
-        if hovered, let rect = unitHitRect { host.addToolTip(rect, owner: model.l10n("orbs.unit.toggleHint") as NSString, userData: nil) }
+        if let tag = unitToolTipTag { host.removeToolTip(tag); unitToolTipTag = nil }
+        if hovered, let rect = unitHitRect { unitToolTipTag = host.addToolTip(rect, owner: model.l10n("orbs.unit.toggleHint") as NSString, userData: nil) }
         let readout = presenter.animator.readout
         let start = readout.unitHoverAmount
         let target = hovered ? 1.0 : 0.0

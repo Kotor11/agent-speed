@@ -113,7 +113,9 @@ public sealed class OrbFeed
     {
         ArgumentNullException.ThrowIfNull(snapshot);
         Reading = OrbSubset.Reading(snapshot, Sources, Hosts);
-        SpeedModels = AgentSpeed.Core.Engine.OrbModelKey.Ranked(snapshot.OrbModelTokens, Sources, Hosts, Metric);
+        var included = Reading.Unavailable.Count == 0 ? Sources : (Sources ?? SourceSet.Everything).Except(SourceSet.From(Reading.Unavailable));
+        SpeedModels = Reading.State == SubsetState.Available && Reading.Live.ValueFor(Metric) > 0
+            ? AgentSpeed.Core.Engine.OrbModelKey.Ranked(snapshot.OrbModelTokens, included, Hosts, Metric) : [];
         Money = Unit == OrbUnit.Cost && !Character && Cost is { } cost
             ? cost.Live(Previewing ? PreviewReading(Reading.Live.Output) : OrbSubset.Cost(snapshot, Sources, Hosts, cost.Billable), Reading.Agents.Count)
             : null;
