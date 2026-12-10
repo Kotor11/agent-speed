@@ -140,10 +140,6 @@ public sealed class QuotaVendorFixtureTests
         var executable = c.GetProperty("executable").GetString()!;
         string[] arguments = [.. c.GetProperty("arguments").EnumerateArray().Select(a => a.GetString()!)];
         var expected = c.GetProperty("expected").GetBoolean();
-        if (windows)
-        {
-            Assert.Equal(expected, AntigravityRules.IsLanguageServer(executable, arguments));
-        }
 
         var platform = new TrafficPlatform(windows ? TrafficPlatformKind.Windows : TrafficPlatformKind.MacOS, windows ? @"C:\Users\me" : "/Users/me");
         if (!platform.Name(executable).StartsWith("language_server_", StringComparison.OrdinalIgnoreCase))

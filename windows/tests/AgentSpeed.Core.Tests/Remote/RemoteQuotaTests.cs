@@ -104,7 +104,6 @@ public sealed class RemoteQuotaTests
     [InlineData("kimi", QuotaHosts.Kimi)]
     [InlineData("gemini", QuotaHosts.Gemini)]
     [InlineData("droid", QuotaHosts.Factory)]
-    [InlineData("antigravity", QuotaHosts.Loopback)]
     public void ARefusalNamesTheSourcesVendor(string source, string host)
     {
         var report = Assert.IsType<RelayMessage.Quota>(Message(QuotaLines.Quota(source: source, status: "denied", windows: []))).Value;
@@ -209,7 +208,7 @@ public sealed class RemoteQuotaTests
         Assert.Equal("""{"t":"quota","config":{"sources":[],"network":false,"grokLive":false,"claudeBridge":false}}""" + "\n",
             System.Text.Encoding.UTF8.GetString(RelayLineEncoder.Quota(RemoteQuotaConfig.Off)!));
         var every = new RemoteQuotaConfig(SourceSet.Everything, true, true, false);
-        Assert.Equal(["codex", "claudeCode", "gemini", "antigravity", "kimi", "grokBuild", "droid"],
+        Assert.Equal(["codex", "claudeCode", "gemini", "kimi", "grokBuild", "droid"],
             QuotaLines.Sources(Parse(RelayLineEncoder.Quota(every)).GetProperty("config")));
 
         var zone = RemoteZone.Current(TimeZoneInfo.Utc);

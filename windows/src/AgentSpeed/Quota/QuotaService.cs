@@ -78,7 +78,6 @@ internal sealed class QuotaService : IDisposable
     private readonly QuotaPresence? _presence = QuotaPresence.ForThisComputer();
     private readonly QuotaVendorService _vendor;
     private readonly IZcodeKeyStore _zcodeKeys;
-    private readonly AntigravityProcessLocator? _antigravity;
     private readonly QuotaHttpTransport _transport = new();
     private readonly Lock _hostsGate = new();
     private ImmutableDictionary<string, HostQuotaState> _hosts = ImmutableDictionary<string, HostQuotaState>.Empty;
@@ -116,7 +115,6 @@ internal sealed class QuotaService : IDisposable
         _desktop = new DesktopQuotaReader(DesktopCacheFolders);
         _cli = new ClaudeCliQuotaReader(Bridge.Paths.QuotaFile);
         _zcodeKeys = sandboxed || !OperatingSystem.IsWindows() ? new MemoryZcodeKeyStore() : new CredentialManagerZcodeKeyStore();
-        _antigravity = OperatingSystem.IsWindows() && !sandboxed ? new AntigravityProcessLocator(Home) : null;
         _vendor = new QuotaVendorService(new QuotaVendorEnvironment
         {
             Home = Home,
@@ -125,8 +123,6 @@ internal sealed class QuotaService : IDisposable
             UserAgent = HttpFetchRequest.UserAgentFor(AppPaths.Version),
             ZcodeKey = _zcodeKeys.Read,
             Browser = sandboxed ? null : new BrowserCookieReader(),
-            Antigravity = _antigravity,
-            AntigravityReport = OperatingSystem.IsWindows() && !sandboxed ? new AgyUsageReport(Home) : null,
         })
         {
             Log = message => AppLog.Info("Quota: " + message),
@@ -735,7 +731,6 @@ internal sealed class QuotaService : IDisposable
         {
             // A poll still running finishes before the process listing goes away.
             _presence?.Dispose();
-            _antigravity?.Dispose();
         }
 
         try

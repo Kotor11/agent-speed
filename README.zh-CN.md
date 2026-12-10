@@ -4,6 +4,8 @@
 
 # Agent Speed
 
+本 fork 的 macOS 和 Windows 版移除了 Antigravity 配额查询。T3 Code 的速度指标仍从本地会话记录读取。Linux 版沿用上游实现。
+
 **看见你的 AI agent 全速奔跑。** 为 Codex、Claude Code、Claude Desktop、DSH（DeepSeek Harness）、OpenCode、Gemini CLI、omp、Antigravity、WorkBuddy、WorkBuddy AI、ZCode、Kimi Code CLI 与 Grok Build 打造的原生实时 token 速度仪表——空闲时安静，冲到红线时全面燃烧。
 
 [English](README.md) · [繁體中文](README.zh-TW.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md)
@@ -17,28 +19,28 @@
 **macOS 14 及以上**（Apple Silicon 与 Intel）**与 Linux**（x86_64 与 arm64）——粘贴到终端：
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/zoefix/agent-speed/main/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/Kotor11/agent-speed/main/install.sh | sh
 ```
 
 **Windows 10 / 11**（x64 与 ARM64）——粘贴到 PowerShell：
 
 ```powershell
-irm https://raw.githubusercontent.com/zoefix/agent-speed/main/install.ps1 | iex
+irm https://raw.githubusercontent.com/Kotor11/agent-speed/main/install.ps1 | iex
 ```
 
 就这样。安装程序会从 GitHub 下载最新版本、验证 SHA-256 校验码、安装并启动。之后重新运行同一行命令即可更新。
 
-在 Linux 上，脚本会把 AppImage 装到 `~/.local/share/agent-speed`（之后可在 App 内更新），并加入应用程序菜单。x86_64 需要 glibc 2.35 以上（Ubuntu 22.04、Debian 12 起），arm64 需要 2.39 以上（Ubuntu 24.04、Debian 13 起）。托盘图标需要 StatusNotifierItem：KDE Plasma 已内置；GNOME 请启用 AppIndicator 扩展（Ubuntu 已内置）。偏好软件包安装的话，[最新版本](https://github.com/zoefix/agent-speed/releases/latest)也有 `.deb`（`sudo apt install ./agent-speed_*_amd64.deb`），可用 `SHA256SUMS-Linux-<arch>.txt` 核对。
+在 Linux 上，脚本会把 AppImage 装到 `~/.local/share/agent-speed`（之后可在 App 内更新），并加入应用程序菜单。x86_64 需要 glibc 2.35 以上（Ubuntu 22.04、Debian 12 起），arm64 需要 2.39 以上（Ubuntu 24.04、Debian 13 起）。托盘图标需要 StatusNotifierItem：KDE Plasma 已内置；GNOME 请启用 AppIndicator 扩展（Ubuntu 已内置）。偏好软件包安装的话，[最新版本](https://github.com/Kotor11/agent-speed/releases/latest)也有 `.deb`（`sudo apt install ./agent-speed_*_amd64.deb`），可用 `SHA256SUMS-Linux-<arch>.txt` 核对。
 
 <details>
 <summary>卸载</summary>
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/zoefix/agent-speed/main/install.sh | sh -s -- --uninstall
+curl -fsSL https://raw.githubusercontent.com/Kotor11/agent-speed/main/install.sh | sh -s -- --uninstall
 ```
 
 ```powershell
-& ([scriptblock]::Create((irm https://raw.githubusercontent.com/zoefix/agent-speed/main/install.ps1))) -Uninstall
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/Kotor11/agent-speed/main/install.ps1))) -Uninstall
 ```
 
 加上 `--purge` / `-Purge` 会同时删除设置。Windows 也可以在「设置 → 应用」中卸载。

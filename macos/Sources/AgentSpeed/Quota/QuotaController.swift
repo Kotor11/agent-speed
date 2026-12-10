@@ -11,7 +11,7 @@ import Observation
 final class QuotaController {
     /// Every source with a quota, in source order.
     static let sources: [SourceKind] = SourceKind.allCases.filter {
-        [.codex, .claudeCode, .claudeDesktop, .grokBuild, .devin, .antigravity, .kimi, .gemini, .droid, .zcode, .qoder,
+        [.codex, .claudeCode, .claudeDesktop, .grokBuild, .devin, .kimi, .gemini, .droid, .zcode, .qoder,
          .qoderCli, .workbuddy].contains($0)
     }
     static let phaseOneSources: Set<SourceKind> = [.codex, .claudeCode, .claudeDesktop]

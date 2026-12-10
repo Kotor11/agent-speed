@@ -22,7 +22,7 @@ public sealed record RemoteQuotaConfig
 
     /// <summary>The sources a host can read (REMOTE 11); every other key is left out.</summary>
     public static SourceSet HostSources { get; } =
-        [SourceKind.Codex, SourceKind.ClaudeCode, SourceKind.GrokBuild, SourceKind.Kimi, SourceKind.Gemini, SourceKind.Droid, SourceKind.Antigravity];
+        [SourceKind.Codex, SourceKind.ClaudeCode, SourceKind.GrokBuild, SourceKind.Kimi, SourceKind.Gemini, SourceKind.Droid];
 
     public static RemoteQuotaConfig Off { get; } = new(SourceSet.Empty, false, false, false);
 

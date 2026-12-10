@@ -58,21 +58,6 @@ struct QuotaRequestTests {
         #expect(Self.headers(workbuddy) == ["Content-Type: application/json", "Cookie: b=2", "User-Agent: \(browserUA)"])
         #expect(Self.body(workbuddy) == "{}")
 
-        let summary = try #require(QuotaRequests.antigravity(.summary, scheme: "https", port: 4242, token: "csrf", userAgent: Self.ua))
-        #expect(summary.method == .post)
-        #expect(summary.url.absoluteString
-                == "https://127.0.0.1:4242/exa.language_server_pb.LanguageServerService/RetrieveUserQuotaSummary")
-        #expect(Self.headers(summary) == ["Connect-Protocol-Version: 1", "Content-Type: application/json",
-                                          "X-Codeium-Csrf-Token: csrf", "User-Agent: \(Self.ua)"])
-        #expect(Self.body(summary) == #"{"forceRefresh":true}"#)
-        #expect(summary.timeout == 10)
-        let status = try #require(QuotaRequests.antigravity(.status, scheme: "http", port: 80, token: nil, userAgent: Self.ua))
-        #expect(status.url.absoluteString == "http://127.0.0.1:80/exa.language_server_pb.LanguageServerService/GetUserStatus")
-        #expect(status.header("X-Codeium-Csrf-Token") == nil)
-        #expect(Self.body(status)
-                == #"{"metadata":{"ideName":"antigravity","extensionName":"antigravity","ideVersion":"unknown","locale":"en"}}"#)
-        #expect(QuotaRequests.antigravity(.summary, scheme: "ftp", port: 1, token: nil, userAgent: Self.ua) == nil)
-
         for request in [grok, kimi, load, droid, zai, qoder, workbuddy] {
             #expect(request.timeout == 10)
             #expect(request.maxBytes == 256 << 10)

@@ -4,11 +4,13 @@
 
 # Agent Speed
 
+This fork removes Antigravity quota queries on macOS and Windows. T3 Code speed measurements still read local conversation records. Linux follows upstream.
+
 **Feel your AI agents run.** A native racing instrument for the live token speed of Codex, Claude Code, Claude Desktop, DSH (DeepSeek Harness), OpenCode, Gemini CLI, omp, Antigravity, WorkBuddy, WorkBuddy AI, ZCode, Kimi Code CLI and Grok Build — calm when idle, on fire at the redline.
 
 [English](README.md) · [繁體中文](README.zh-TW.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md)
 
-[![Release](https://img.shields.io/github/v/release/zoefix/agent-speed?style=flat-square)](https://github.com/zoefix/agent-speed/releases/latest)
+[![Release](https://img.shields.io/github/v/release/zoefix/agent-speed?style=flat-square)](https://github.com/Kotor11/agent-speed/releases/latest)
 ![macOS 14+](https://img.shields.io/badge/macOS-14%2B-black?style=flat-square&logo=apple)
 ![Windows 10/11](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4?style=flat-square&logo=windows)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green?style=flat-square)](LICENSE)
@@ -22,28 +24,28 @@
 **macOS 14 or later** (Apple Silicon and Intel) **and Linux** (x86_64 and arm64) — paste into Terminal:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/zoefix/agent-speed/main/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/Kotor11/agent-speed/main/install.sh | sh
 ```
 
 **Windows 10 / 11** (x64 and ARM64) — paste into PowerShell:
 
 ```powershell
-irm https://raw.githubusercontent.com/zoefix/agent-speed/main/install.ps1 | iex
+irm https://raw.githubusercontent.com/Kotor11/agent-speed/main/install.ps1 | iex
 ```
 
 That's it. The installer downloads the latest release from GitHub, verifies its SHA-256 checksum, installs it and starts it. Run the same command again to update.
 
-On Linux the script installs the AppImage into `~/.local/share/agent-speed`, where it updates itself from inside the app, and adds Agent Speed to the application menu. It needs glibc 2.35 or later on x86_64 (Ubuntu 22.04, Debian 12 and newer) and 2.39 on arm64 (Ubuntu 24.04, Debian 13 and newer). The tray icon needs a StatusNotifierItem host: KDE Plasma has one; on GNOME, enable the AppIndicator extension (built into Ubuntu). Prefer a package? The [latest release](https://github.com/zoefix/agent-speed/releases/latest) also has a `.deb` (`sudo apt install ./agent-speed_*_amd64.deb`), checked with `SHA256SUMS-Linux-<arch>.txt`.
+On Linux the script installs the AppImage into `~/.local/share/agent-speed`, where it updates itself from inside the app, and adds Agent Speed to the application menu. It needs glibc 2.35 or later on x86_64 (Ubuntu 22.04, Debian 12 and newer) and 2.39 on arm64 (Ubuntu 24.04, Debian 13 and newer). The tray icon needs a StatusNotifierItem host: KDE Plasma has one; on GNOME, enable the AppIndicator extension (built into Ubuntu). Prefer a package? The [latest release](https://github.com/Kotor11/agent-speed/releases/latest) also has a `.deb` (`sudo apt install ./agent-speed_*_amd64.deb`), checked with `SHA256SUMS-Linux-<arch>.txt`.
 
 <details>
 <summary>Uninstall</summary>
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/zoefix/agent-speed/main/install.sh | sh -s -- --uninstall
+curl -fsSL https://raw.githubusercontent.com/Kotor11/agent-speed/main/install.sh | sh -s -- --uninstall
 ```
 
 ```powershell
-& ([scriptblock]::Create((irm https://raw.githubusercontent.com/zoefix/agent-speed/main/install.ps1))) -Uninstall
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/Kotor11/agent-speed/main/install.ps1))) -Uninstall
 ```
 
 Add `--purge` / `-Purge` to remove settings as well. On Windows you can also uninstall from *Settings → Apps*.

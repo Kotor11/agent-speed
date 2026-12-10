@@ -124,7 +124,6 @@ final class AppSettings {
     var quotaGrokBuild: Bool { didSet { store(quotaGrokBuild, .quotaGrokBuild) } }
     var quotaGrokBuildLive: Bool { didSet { store(quotaGrokBuildLive, .quotaGrokBuildLive) } }
     var quotaDevin: Bool { didSet { store(quotaDevin, .quotaDevin) } }
-    var quotaAntigravity: Bool { didSet { store(quotaAntigravity, .quotaAntigravity) } }
     var quotaKimi: Bool { didSet { store(quotaKimi, .quotaKimi) } }
     var quotaGemini: Bool { didSet { store(quotaGemini, .quotaGemini) } }
     var quotaDroid: Bool { didSet { store(quotaDroid, .quotaDroid) } }
@@ -214,7 +213,6 @@ final class AppSettings {
         quotaGrokBuild = flag(.quotaGrokBuild, true)
         quotaGrokBuildLive = flag(.quotaGrokBuildLive, false)
         quotaDevin = flag(.quotaDevin, true)
-        quotaAntigravity = flag(.quotaAntigravity, true)
         quotaKimi = flag(.quotaKimi, true)
         quotaGemini = flag(.quotaGemini, true)
         quotaDroid = flag(.quotaDroid, true)
@@ -307,7 +305,6 @@ final class AppSettings {
         case .claudeCode: quotaClaudeCli
         case .grokBuild: quotaGrokBuild
         case .devin: quotaDevin
-        case .antigravity: quotaAntigravity
         case .kimi: quotaKimi
         case .gemini: quotaGemini
         case .droid: quotaDroid
@@ -370,7 +367,7 @@ final class AppSettings {
         case remoteHosts
         case lan
         case quotaCodex, quotaClaudeDesktop, quotaClaudeCli, quotaCliInvite
-        case quotaGrokBuild, quotaGrokBuildLive, quotaDevin, quotaAntigravity, quotaKimi, quotaGemini, quotaDroid
+        case quotaGrokBuild, quotaGrokBuildLive, quotaDevin, quotaKimi, quotaGemini, quotaDroid
         case quotaZcode, quotaZcodeRegion, quotaQoder, quotaWorkBuddy
     }
 }

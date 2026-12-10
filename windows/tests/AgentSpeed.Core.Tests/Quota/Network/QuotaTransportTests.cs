@@ -12,20 +12,19 @@ public sealed class QuotaTransportTests
     {
         using var server = new QuotaTestServer();
         using var transport = Transport();
-        var request = QuotaRequests.Antigravity(AntigravityCall.Summary, "http", server.Port, "csrf-1", "AgentSpeed/1.0 (Windows)")!;
+        var request = new QuotaHttpRequest(HttpMethod.Post, server.Url("/metrics"), [new("Content-Type", "application/json"), new("User-Agent", "AgentSpeed/test")], "{}"u8.ToArray());
         server.Answer = _ => new WireAnswer(200, """{"ok":true}""", ["Date: Tue, 10 Nov 2026 20:00:00 GMT"]);
         var response = await transport.SendAsync(request);
         Assert.Equal(200, response.Status);
         Assert.Equal(1794340800000, response.DateMs);
         var wire = Assert.Single(server.Requests);
         Assert.Equal("POST", wire.Method);
-        Assert.Equal("/exa.language_server_pb.LanguageServerService/RetrieveUserQuotaSummary", wire.Path);
-        Assert.Equal(["accept-language", "connect-protocol-version", "content-length", "content-type", "host", "user-agent", "x-codeium-csrf-token"],
+        Assert.Equal("/metrics", wire.Path);
+        Assert.Equal(["accept-language", "content-length", "content-type", "host", "user-agent"],
             wire.HeaderNames.Order(StringComparer.Ordinal));
         Assert.Equal("*", wire.Header("Accept-Language"));
-        Assert.Equal("csrf-1", wire.Header("X-Codeium-Csrf-Token"));
         Assert.Equal("application/json", wire.Header("Content-Type"));
-        Assert.Equal("""{"forceRefresh":true}""", wire.BodyText);
+        Assert.Equal("{}", wire.BodyText);
     }
 
     [Fact]
@@ -68,13 +67,13 @@ public sealed class QuotaTransportTests
         using var server = new QuotaTestServer(tls: true);
         using (var transport = Transport())
         {
-            var response = await transport.SendAsync(QuotaRequests.Antigravity(AntigravityCall.Summary, "https", server.Port, null, "UA")!);
+            var response = await transport.SendAsync(Loopback(server));
             Assert.Equal(200, response.Status);
             Assert.Null(Assert.Single(server.Requests).Header("X-Codeium-Csrf-Token"));
         }
 
         using var vendor = new QuotaHttpTransport(QuotaHttpTransport.VendorHandler(), QuotaHttpTransport.VendorHandler());
-        var failure = await Assert.ThrowsAsync<QuotaHttpException>(() => vendor.SendAsync(QuotaRequests.Antigravity(AntigravityCall.Summary, "https", server.Port, null, "UA")!));
+        var failure = await Assert.ThrowsAsync<QuotaHttpException>(() => vendor.SendAsync(Loopback(server)));
         Assert.Equal(QuotaHttpFailure.Transport, failure.Failure);
     }
 
@@ -115,7 +114,6 @@ public sealed class QuotaTransportTests
         Assert.Equal("GET api.kimi.com", request.ToString());
         Assert.DoesNotContain("secret", request.ToString(), StringComparison.Ordinal);
         Assert.Equal(TimeSpan.FromSeconds(10), request.Timeout);
-        Assert.Equal(TimeSpan.FromSeconds(10), QuotaRequests.Antigravity(AntigravityCall.Summary, "http", 1, null, "UA")!.Timeout);
     }
 
     private static QuotaHttpRequest Loopback(QuotaTestServer server) => new(HttpMethod.Get, server.Url("/x"), [new("User-Agent", "UA")]);

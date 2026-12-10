@@ -33,20 +33,18 @@ public sealed class QuotaRouteRequestTests
             "/api/monitor/usage/quota/limit" => Body("zcode"),
             "/api/v2/me/usages/big_model_credits" => Body("qoder"),
             "/billing/meter/get-user-resource-summary" => Body("workbuddy"),
-            "/exa.language_server_pb.LanguageServerService/RetrieveUserQuotaSummary" => Body("antigravity"),
             _ => "{}",
         });
         using var transport = new StubbedVendorTransport(server);
         using var h = new QuotaVendorHarness(transport);
         h.Browser.Sessions["qoder.com"] = new BrowserSession("qoder.com", "sid=a1; csrf=b2", "UA-chrome", BrowserKind.Chrome);
         h.Browser.Sessions["workbuddy.cn"] = new BrowserSession("workbuddy.cn", "wb=1", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) UA-browser", BrowserKind.Edge);
-        h.Locator.Found.Add(new AntigravityServer(77, [new AntigravityEndpoint("http", server.Port, "csrf-x")]));
 
         var routes = QuotaRoutes.All.Where(r => r != QuotaRoute.GrokBuild && r != QuotaRoute.Devin).ToHashSet();
         var readings = await h.RoundAsync(routes);
 
         var wire = server.Requests.ToDictionary(r => r.Path.Split('?')[0]);
-        Assert.Equal(9, wire.Count);
+        Assert.Equal(8, wire.Count);
         AssertWire(wire["/v1/billing"], "GET", ["accept", "authorization", "x-xai-token-auth", "user-agent"],
             ("Authorization", "Bearer grok-key"), ("x-xai-token-auth", "xai-grok-cli"), ("Accept", "application/json"), ("User-Agent", Ua));
         AssertWire(wire["/coding/v1/usages"], "GET", ["accept", "authorization", "user-agent"], ("Authorization", "Bearer kimi-tok"));
@@ -61,12 +59,10 @@ public sealed class QuotaRouteRequestTests
         AssertWire(wire["/billing/meter/get-user-resource-summary"], "POST", ["content-type", "cookie", "user-agent", "content-length"],
             ("Cookie", "wb=1"), ("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) UA-browser"));
         Assert.Equal("{}", wire["/billing/meter/get-user-resource-summary"].BodyText);
-        AssertWire(wire["/exa.language_server_pb.LanguageServerService/RetrieveUserQuotaSummary"], "POST",
-            ["connect-protocol-version", "content-type", "x-codeium-csrf-token", "user-agent", "content-length"], ("X-Codeium-Csrf-Token", "csrf-x"));
 
         // Every request named a NETWORK 9 host before the stub stood in for it; none went to Anthropic.
         Assert.Equal(
-            new[] { QuotaHosts.Grok, QuotaHosts.Kimi, QuotaHosts.Gemini, QuotaHosts.Factory, QuotaHosts.Zai, QuotaHosts.Qoder, QuotaHosts.WorkBuddy, QuotaHosts.Loopback }
+            new[] { QuotaHosts.Grok, QuotaHosts.Kimi, QuotaHosts.Gemini, QuotaHosts.Factory, QuotaHosts.Zai, QuotaHosts.Qoder, QuotaHosts.WorkBuddy }
                 .Order(StringComparer.Ordinal),
             transport.Sent.Select(r => r.Url.Host).Distinct().Order(StringComparer.Ordinal));
         Assert.DoesNotContain(transport.Sent, r => r.Url.Host.Contains("anthropic", StringComparison.Ordinal) || r.Url.Host.Contains("claude", StringComparison.Ordinal));
@@ -78,7 +74,6 @@ public sealed class QuotaRouteRequestTests
         QuotaVendorFixtureTests.AssertWindows(Vendor("zcode").GetProperty("expected"), readings.Snapshot(SourceKind.ZCode)!.Windows);
         QuotaVendorFixtureTests.AssertWindows(Vendor("qoder").GetProperty("expected"), readings.Snapshot(SourceKind.Qoder)!.Windows);
         QuotaVendorFixtureTests.AssertWindows(Vendor("workbuddy").GetProperty("expected"), readings.Snapshot(SourceKind.WorkBuddy)!.Windows);
-        QuotaVendorFixtureTests.AssertWindows(Vendor("antigravity").GetProperty("expected"), readings.Snapshot(SourceKind.Antigravity)!.Windows);
         foreach (var route in routes)
         {
             Assert.Equal(QuotaStatusKind.Ok, readings.Status(route)?.Kind);

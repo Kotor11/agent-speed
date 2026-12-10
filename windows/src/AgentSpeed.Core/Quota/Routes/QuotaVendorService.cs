@@ -64,9 +64,7 @@ public sealed partial class QuotaVendorService
     private readonly Dictionary<QuotaRoute, int> _generations = [];
     private GrokLogReader? _grokLog;
     private DevinPlanReader? _devin;
-    private readonly HashSet<int> _forgottenTokens = [];
     private long? _localCheckedMs;
-    private bool _antigravityRuns;
     private bool _inRound;
 
     public QuotaVendorService(QuotaVendorEnvironment environment)
@@ -84,7 +82,7 @@ public sealed partial class QuotaVendorService
         {
             lock (_gate)
             {
-                return new QuotaVendorReadings(_states.ToImmutableDictionary(p => p.Key, p => p.Value.Reading), _antigravityRuns);
+                return new QuotaVendorReadings(_states.ToImmutableDictionary(p => p.Key, p => p.Value.Reading));
             }
         }
     }
@@ -228,7 +226,7 @@ public sealed partial class QuotaVendorService
 
     /// <summary>The agent runs, the dashboard is open or the quota block shows the source (or an Antigravity server was seen).</summary>
     private bool Asks(QuotaRoute route, QuotaVendorRound round) =>
-        round.AsksAsOpen(route) || route.Agents().Any(round.Running.Contains) || (route == QuotaRoute.Antigravity && _antigravityRuns);
+        round.AsksAsOpen(route) || route.Agents().Any(round.Running.Contains);
 
     /// <summary>Whether a request may go out now for <paramref name="credential"/>; otherwise the status says why not.</summary>
     private bool Gate(QuotaRoute route, QuotaVendorRound round, QuotaFingerprint credential, RouteState state, string? site = null)
@@ -340,7 +338,6 @@ public sealed partial class QuotaVendorService
             state.GeminiProject = (result.Credential, result.GeminiProject.Project);
         }
 
-        _forgottenTokens.UnionWith(result.ForgetTokens);
         var host = state.Host ?? result.Route.Host(round.ZaiRegion, result.Site);
         switch (result.Outcome)
         {

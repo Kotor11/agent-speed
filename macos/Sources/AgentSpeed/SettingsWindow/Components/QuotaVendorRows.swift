@@ -36,10 +36,6 @@ struct QuotaVendorSwitches: View {
         case .devin:
             QuotaRouteRow(route: .devin, model: model, title: "settings.quota.devin", hint: "settings.quota.devin.hint",
                           isOn: Binding(get: { settings.quotaDevin }, set: { settings.quotaDevin = $0 }))
-        case .antigravity:
-            QuotaRouteRow(route: .antigravity, model: model, title: "settings.quota.antigravity",
-                          hint: "settings.quota.antigravity.hint",
-                          isOn: Binding(get: { settings.quotaAntigravity }, set: { settings.quotaAntigravity = $0 }))
         case .kimi:
             QuotaRouteRow(route: .kimi, model: model, title: "settings.quota.kimi", hint: "settings.quota.kimi.hint",
                           isOn: Binding(get: { settings.quotaKimi }, set: { settings.quotaKimi = $0 }))

@@ -218,7 +218,6 @@ public static class SettingsSerializer
             w.WriteBoolean("quotaGrokBuild", s.Quota.GrokBuild);
             w.WriteBoolean("quotaGrokBuildLive", s.Quota.GrokBuildLive);
             w.WriteBoolean("quotaDevin", s.Quota.Devin);
-            w.WriteBoolean("quotaAntigravity", s.Quota.Antigravity);
             w.WriteBoolean("quotaKimi", s.Quota.Kimi);
             w.WriteBoolean("quotaGemini", s.Quota.Gemini);
             w.WriteBoolean("quotaDroid", s.Quota.Droid);
@@ -381,7 +380,6 @@ public static class SettingsSerializer
                 GrokBuild = ReadBool(root, "quotaGrokBuild", QuotaSettings.Default.GrokBuild),
                 GrokBuildLive = ReadBool(root, "quotaGrokBuildLive", QuotaSettings.Default.GrokBuildLive),
                 Devin = ReadBool(root, "quotaDevin", QuotaSettings.Default.Devin),
-                Antigravity = ReadBool(root, "quotaAntigravity", QuotaSettings.Default.Antigravity),
                 Kimi = ReadBool(root, "quotaKimi", QuotaSettings.Default.Kimi),
                 Gemini = ReadBool(root, "quotaGemini", QuotaSettings.Default.Gemini),
                 Droid = ReadBool(root, "quotaDroid", QuotaSettings.Default.Droid),

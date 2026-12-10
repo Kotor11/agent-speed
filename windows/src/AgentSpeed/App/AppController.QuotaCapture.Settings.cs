@@ -172,7 +172,6 @@ internal sealed partial class AppController
         GrokBuild = QuotaSettings.Default.GrokBuild,
         GrokBuildLive = QuotaSettings.Default.GrokBuildLive,
         Devin = QuotaSettings.Default.Devin,
-        Antigravity = QuotaSettings.Default.Antigravity,
         Kimi = QuotaSettings.Default.Kimi,
         Gemini = QuotaSettings.Default.Gemini,
         Droid = QuotaSettings.Default.Droid,

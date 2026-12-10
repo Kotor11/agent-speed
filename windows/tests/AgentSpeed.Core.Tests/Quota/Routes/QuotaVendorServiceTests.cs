@@ -26,12 +26,10 @@ public sealed class QuotaVendorServiceTests
             "/v1/billing" => ScriptedQuotaTransport.Json(Body("grokApi")),
             "/api/v2/me/usages/big_model_credits" => ScriptedQuotaTransport.Json(Body("qoder")),
             "/billing/meter/get-user-resource-summary" => ScriptedQuotaTransport.Json(Body("workbuddy")),
-            _ when r.IsLoopback => ScriptedQuotaTransport.Json(Body("antigravity")),
             _ => QuotaHttpResponse.Of(404),
         };
         h.Browser.Sessions["qoder.com"] = new BrowserSession("qoder.com", "sid=a1", "UA-browser", BrowserKind.Firefox);
         h.Browser.Sessions["workbuddy.cn"] = new BrowserSession("workbuddy.cn", "wb=1", "UA-browser", BrowserKind.Firefox);
-        h.Locator.Found.Add(new AntigravityServer(4242, [new AntigravityEndpoint("http", 42100, "csrf-1")]));
         return h;
     }
 
@@ -45,7 +43,7 @@ public sealed class QuotaVendorServiceTests
         Assert.Equal(0, h.VariableReads);
         Assert.Equal(0, h.Keys.Reads);
         Assert.Equal(0, h.Browser.Reads);
-        Assert.Equal(0, h.Locator.Calls);
+        Assert.Equal(0);
 
         // Once on, the same routes ask.
         readings = await h.RoundAsync(AllRoutes, dashboard: true, local: true);
@@ -53,11 +51,11 @@ public sealed class QuotaVendorServiceTests
         Assert.True(h.Scripted.Count(QuotaHosts.Kimi) == 1);
 
         // Off again: the state goes with it, and nothing more is read.
-        var before = (h.Scripted.Requests.Count, h.VariableReads, h.Keys.Reads, h.Browser.Reads, h.Locator.Calls);
+        var before = (h.Scripted.Requests.Count, h.VariableReads, h.Keys.Reads, h.Browser.Reads);
         h.Now += 20 * Minute;
         readings = await h.RoundAsync(On(), dashboard: true, local: true);
         Assert.Empty(readings.Routes);
-        Assert.Equal(before, (h.Scripted.Requests.Count, h.VariableReads, h.Keys.Reads, h.Browser.Reads, h.Locator.Calls));
+        Assert.Equal(before, (h.Scripted.Requests.Count, h.VariableReads, h.Keys.Reads, h.Browser.Reads));
     }
 
     [Fact]
@@ -70,7 +68,7 @@ public sealed class QuotaVendorServiceTests
         Assert.Equal(0, h.VariableReads);
         Assert.Equal(0, h.Keys.Reads);
         Assert.Equal(0, h.Browser.Reads);
-        Assert.Equal(0, h.Locator.Calls);
+        Assert.Equal(0);
         foreach (var route in QuotaRoutes.All.Where(r => !r.IsLocal()))
         {
             Assert.Equal(QuotaStatusKind.NetworkOff, readings.Status(route)?.Kind);
@@ -104,7 +102,7 @@ public sealed class QuotaVendorServiceTests
         // Nothing shown changes nothing: no agent runs and the dashboard is closed.
         var readings = await h.RoundAsync(AllRoutes, running: none, shown: none);
         Assert.Empty(h.Scripted.Requests);
-        Assert.Equal((0, 0), (h.Browser.Reads, h.Locator.Calls));
+        Assert.Equal(0, h.Browser.Reads);
         Assert.Equal(QuotaStatusKind.NotRunning, readings.Status(QuotaRoute.Kimi)?.Kind);
 
         // The block shows Kimi Code: its route asks although Kimi does not run; the others still wait.
@@ -113,13 +111,12 @@ public sealed class QuotaVendorServiceTests
         Assert.Single(h.Scripted.Requests);
         Assert.Equal(QuotaStatusKind.Ok, readings.Status(QuotaRoute.Kimi)?.Kind);
         Assert.Equal(QuotaStatusKind.NotRunning, readings.Status(QuotaRoute.Gemini)?.Kind);
-        Assert.Equal(0, h.Locator.Calls);
+        Assert.Equal(0);
 
-        // Qoder CLI asks for Qoder's one account; Antigravity's servers are looked for and asked.
         readings = await h.RoundAsync(AllRoutes, running: none, shown: new HashSet<SourceKind> { SourceKind.QoderCli, SourceKind.Antigravity });
         Assert.Equal(1, h.Scripted.Count(QuotaHosts.Qoder));
-        Assert.Equal(1, h.Locator.Calls);
-        Assert.Equal(QuotaStatusKind.Ok, readings.Status(QuotaRoute.Antigravity)?.Kind);
+        Assert.Equal(1);
+        Assert.Null(readings.Snapshot(SourceKind.Antigravity));
         Assert.NotNull(readings.Snapshot(SourceKind.QoderCli));
         Assert.Equal(QuotaStatusKind.NotRunning, readings.Status(QuotaRoute.Droid)?.Kind);
     }
@@ -272,63 +269,12 @@ public sealed class QuotaVendorServiceTests
     }
 
     [Fact]
-    public async Task AntigravityFallsBackToGetUserStatusAndForgetsARefusedToken()
+    public async Task AnExplicitAntigravityQuotaRoundMakesNoRequests()
     {
         using var h = Harness();
-        h.Scripted.Answer = r => r.Url.AbsolutePath.EndsWith("RetrieveUserQuotaSummary", StringComparison.Ordinal)
-            ? QuotaHttpResponse.Of(404)
-            : ScriptedQuotaTransport.Json(Body("antigravityStatus"));
-        var route = On(QuotaRoute.Antigravity);
-        var readings = await h.RoundAsync(route);
-        Assert.Equal(1, h.Locator.Calls);
-        Assert.Equal(["RetrieveUserQuotaSummary", "GetUserStatus"], h.Scripted.Requests.Select(r => r.Url.Segments[^1]));
-        Assert.Equal("Gemini 3 Pro", Assert.Single(readings.Snapshot(SourceKind.Antigravity)!.Windows).Name);
-        Assert.True(readings.SignedIn(SourceKind.Antigravity));
-
-        h.Now += Minute;
-        await h.RoundAsync(route);
-        Assert.Equal(1, h.Locator.Calls);
-
-        h.Scripted.Answer = _ => QuotaHttpResponse.Of(403);
-        h.Now += 5 * Minute;
-        readings = await h.RoundAsync(route);
-        Assert.Equal(QuotaStatusKind.Denied, readings.Status(QuotaRoute.Antigravity)?.Kind);
-        Assert.Equal("csrf-1", h.Scripted.Requests[^1].Header("X-Codeium-Csrf-Token"));
-        h.Scripted.Answer = _ => ScriptedQuotaTransport.Json(Body("antigravity"));
-        h.Now += 60 * Minute;
-        readings = await h.RoundAsync(route);
-        Assert.Null(h.Scripted.Requests[^1].Header("X-Codeium-Csrf-Token"));
-        Assert.Equal(QuotaStatusKind.Ok, readings.Status(QuotaRoute.Antigravity)?.Kind);
-    }
-
-    /// <summary>QUOTAS 9.4 <i>Missing windows</i>: a window an answer leaves out stays with its own time, until a round fails.</summary>
-    [Fact]
-    public async Task AntigravityKeepsAWindowAnAnswerLeftOutOnlyWhileSignedIn()
-    {
-        using var h = Harness();
-        var steps = Vendor("antigravityKeep");
-        var body = steps[0].GetProperty("body").GetRawText();
-        h.Scripted.Answer = _ => ScriptedQuotaTransport.Json(body);
-        var route = On(QuotaRoute.Antigravity);
-        var first = h.Now;
-        await h.RoundAsync(route);
-        body = steps[1].GetProperty("body").GetRawText();
-        h.Now += 5 * Minute;
-        var readings = await h.RoundAsync(route);
-        var snapshot = readings.Snapshot(SourceKind.Antigravity)!;
-        Assert.Equal(["Gemini", "Gemini", "Claude/GPT", "Claude/GPT"], QuotaWindows.Ordered(snapshot.Windows).Select(w => w.Name));
-        Assert.All(snapshot.Windows, w => Assert.Equal(w.Name == "Gemini" ? first : (long?)null, w.ObservedMs));
-
-        h.Scripted.Answer = _ => QuotaHttpResponse.Of(500);
-        h.Now += 5 * Minute;
-        readings = await h.RoundAsync(route);
-        Assert.False(readings.SignedIn(SourceKind.Antigravity));
-        Assert.Equal(4, readings.Snapshot(SourceKind.Antigravity)!.Windows.Count);
-
-        h.Scripted.Answer = _ => ScriptedQuotaTransport.Json(body);
-        h.Now += 16 * Minute;
-        readings = await h.RoundAsync(route);
-        Assert.Equal(["Claude/GPT", "Claude/GPT"], readings.Snapshot(SourceKind.Antigravity)!.Windows.Select(w => w.Name));
+        var result = await h.RoundAsync(On(QuotaRoute.Antigravity), dashboard: true);
+        Assert.Empty(h.Scripted.Requests);
+        Assert.Null(result.Snapshot(SourceKind.Antigravity));
     }
 
     [Fact]

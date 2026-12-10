@@ -60,8 +60,6 @@ public sealed partial class QuotaVendorService
                         static (body, now) => DroidLimits.Windows(body, now)) { Generation = generation });
             case QuotaRoute.Zcode:
                 return ZcodePlan(round, state, generation);
-            case QuotaRoute.Antigravity:
-                return AntigravityPlan(round, state, generation);
             case QuotaRoute.Qoder or QuotaRoute.WorkBuddy:
                 return BrowserPlan(route, round, state, generation);
             default:
@@ -184,69 +182,6 @@ public sealed partial class QuotaVendorService
         return Gate(QuotaRoute.Zcode, round, fingerprint, state)
             ? new SingleFetch(QuotaRoute.Zcode, fingerprint, QuotaRequests.ZaiLimits(key, round.ZaiRegion, _environment.UserAgent),
                 static (body, now) => ZaiLimits.Windows(body, now)) { Generation = generation }
-            : null;
-    }
-
-    /// <summary>
-    /// The servers are looked for only when a request could go out: the agent runs (or the dashboard is open, or the quota
-    /// block shows Antigravity), the network is on and the last round is old enough. When an agy binary is there, any such
-    /// round whose servers give no windows runs agy's own usage report, whose outcome is the round's (QUOTAS 9.4, issue
-    /// #103): a refusal of the servers then stops nothing. Without a binary the route is what it was without the report.
-    /// </summary>
-    private FetchPlan? AntigravityPlan(QuotaVendorRound round, RouteState state, int generation)
-    {
-        if (!round.NetworkEnabled)
-        {
-            state.Status = QuotaRouteStatus.Of(QuotaStatusKind.NetworkOff);
-            return null;
-        }
-
-        var open = round.AsksAsOpen(QuotaRoute.Antigravity);
-        if (!open && !round.Running.Contains(SourceKind.Antigravity))
-        {
-            _antigravityRuns = false;
-            state.Status = QuotaRouteStatus.Of(QuotaStatusKind.NotRunning);
-            return null;
-        }
-
-        Resume(state);
-        if (state.Cadence.Waits(round.NowMs) || _environment.Antigravity is not { } locator)
-        {
-            return null;
-        }
-
-        var servers = locator.Servers().ToList();
-        var agyRuns = locator.AgyRuns;
-        _antigravityRuns = servers.Count > 0 || agyRuns;
-        _forgottenTokens.IntersectWith(servers.Select(s => s.Pid));
-        var report = _environment.AntigravityReport is { } cli && cli.CanRun() ? cli : null;
-        if (servers.Count == 0 && report is null)
-        {
-            state.Status = QuotaRouteStatus.Of(QuotaStatusKind.NotRunning);
-            state.SignedIn = false;
-            return null;
-        }
-
-        servers = [.. servers.Select(s => _forgottenTokens.Contains(s.Pid) ? s.WithoutTokens() : s)];
-        var identity = string.Join(';', servers.Select(s => s.Pid + ":" + string.Join(',', s.Endpoints.Select(e => e.Scheme + e.Port + e.Token))));
-        var fingerprint = QuotaFingerprint.Of(identity);
-        if (report is null)
-        {
-            return Gate(QuotaRoute.Antigravity, round, fingerprint, state)
-                ? new AntigravityFetch(fingerprint, servers, _environment.UserAgent, null) { Generation = generation }
-                : null;
-        }
-
-        if (state.Account is { } account && account != fingerprint)
-        {
-            state.Snapshot = null;
-            state.Status = null;
-        }
-
-        state.Account = fingerprint;
-        state.Host = QuotaRoute.Antigravity.Host();
-        return state.Cadence.IsDue(round.NowMs, fingerprint) || state.Cadence.IsDenied(fingerprint)
-            ? new AntigravityFetch(fingerprint, servers, _environment.UserAgent, report) { Generation = generation }
             : null;
     }
 

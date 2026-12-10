@@ -17,28 +17,28 @@
 **macOS 14 以上**（Apple Silicon 與 Intel）**與 Linux**（x86_64 與 arm64）——貼到終端機：
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/zoefix/agent-speed/main/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/Kotor11/agent-speed/main/install.sh | sh
 ```
 
 **Windows 10 / 11**（x64 與 ARM64）——貼到 PowerShell：
 
 ```powershell
-irm https://raw.githubusercontent.com/zoefix/agent-speed/main/install.ps1 | iex
+irm https://raw.githubusercontent.com/Kotor11/agent-speed/main/install.ps1 | iex
 ```
 
 就這樣。安裝程式會從 GitHub 下載最新版本、驗證 SHA-256 校驗碼、安裝並啟動。之後重新執行同一行指令即可更新。
 
-在 Linux 上，腳本會把 AppImage 裝到 `~/.local/share/agent-speed`（之後可在 App 內更新），並加進應用程式選單。x86_64 需要 glibc 2.35 以上（Ubuntu 22.04、Debian 12 起），arm64 需要 2.39 以上（Ubuntu 24.04、Debian 13 起）。托盤圖示需要 StatusNotifierItem：KDE Plasma 已內建；GNOME 請開啟 AppIndicator 擴充（Ubuntu 已內建）。偏好套件安裝的話，[最新版本](https://github.com/zoefix/agent-speed/releases/latest)也有 `.deb`（`sudo apt install ./agent-speed_*_amd64.deb`），可用 `SHA256SUMS-Linux-<arch>.txt` 核對。
+在 Linux 上，腳本會把 AppImage 裝到 `~/.local/share/agent-speed`（之後可在 App 內更新），並加進應用程式選單。x86_64 需要 glibc 2.35 以上（Ubuntu 22.04、Debian 12 起），arm64 需要 2.39 以上（Ubuntu 24.04、Debian 13 起）。托盤圖示需要 StatusNotifierItem：KDE Plasma 已內建；GNOME 請開啟 AppIndicator 擴充（Ubuntu 已內建）。偏好套件安裝的話，[最新版本](https://github.com/Kotor11/agent-speed/releases/latest)也有 `.deb`（`sudo apt install ./agent-speed_*_amd64.deb`），可用 `SHA256SUMS-Linux-<arch>.txt` 核對。
 
 <details>
 <summary>解除安裝</summary>
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/zoefix/agent-speed/main/install.sh | sh -s -- --uninstall
+curl -fsSL https://raw.githubusercontent.com/Kotor11/agent-speed/main/install.sh | sh -s -- --uninstall
 ```
 
 ```powershell
-& ([scriptblock]::Create((irm https://raw.githubusercontent.com/zoefix/agent-speed/main/install.ps1))) -Uninstall
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/Kotor11/agent-speed/main/install.ps1))) -Uninstall
 ```
 
 加上 `--purge` / `-Purge` 會一併刪除設定。Windows 也可以從「設定 → 應用程式」移除。

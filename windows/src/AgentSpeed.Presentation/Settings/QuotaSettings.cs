@@ -30,7 +30,6 @@ public sealed record QuotaSettings
 
     public bool Devin { get; init; } = true;
 
-    public bool Antigravity { get; init; } = true;
 
     public bool Kimi { get; init; } = true;
 
@@ -55,7 +54,6 @@ public sealed record QuotaSettings
         SourceKind.ClaudeCode => ClaudeCli,
         SourceKind.GrokBuild => GrokBuild,
         SourceKind.Devin => Devin,
-        SourceKind.Antigravity => Antigravity,
         SourceKind.Kimi => Kimi,
         SourceKind.Gemini => Gemini,
         SourceKind.Droid => Droid,
@@ -78,7 +76,7 @@ public sealed record QuotaSettings
         QuotaRoute.GrokBuild => this with { GrokBuild = on },
         QuotaRoute.GrokBuildLive => this with { GrokBuildLive = on },
         QuotaRoute.Devin => this with { Devin = on },
-        QuotaRoute.Antigravity => this with { Antigravity = on },
+        QuotaRoute.Antigravity => this,
         QuotaRoute.Kimi => this with { Kimi = on },
         QuotaRoute.Gemini => this with { Gemini = on },
         QuotaRoute.Droid => this with { Droid = on },
@@ -91,7 +89,7 @@ public sealed record QuotaSettings
     public static IReadOnlyList<SourceKind> Sources { get; } =
     [
         .. Enum.GetValues<SourceKind>().Where(s => s is SourceKind.Codex or SourceKind.ClaudeCode or SourceKind.ClaudeDesktop or SourceKind.GrokBuild
-            or SourceKind.Devin or SourceKind.Antigravity or SourceKind.Kimi or SourceKind.Gemini or SourceKind.Droid or SourceKind.ZCode
+            or SourceKind.Devin or SourceKind.Kimi or SourceKind.Gemini or SourceKind.Droid or SourceKind.ZCode
             or SourceKind.Qoder or SourceKind.QoderCli or SourceKind.WorkBuddy),
     ];
 }

@@ -9,13 +9,6 @@ public enum ZaiRegion
     BigmodelCn,
 }
 
-/// <summary>The language server's two calls (QUOTAS 9.4).</summary>
-public enum AntigravityCall
-{
-    Summary,
-    Status,
-}
-
 /// <summary>
 /// The requests of QUOTAS 9.2–9.9, each with only the headers its section lists plus <c>User-Agent</c>
 /// (<c>AgentSpeed/&lt;version&gt; (Windows)</c>; WorkBuddy sends the browser's own).
@@ -63,29 +56,6 @@ public static class QuotaRequests
     public static QuotaHttpRequest WorkBuddySummary(string cookie, string browserUserAgent) =>
         Post($"https://{QuotaHosts.WorkBuddy}/billing/meter/get-user-resource-summary",
             [new("Content-Type", Json), new("Cookie", cookie), new("User-Agent", browserUserAgent)], "{}"u8.ToArray());
-
-    /// <summary>Loopback only; the token is left out when there is none.</summary>
-    public static QuotaHttpRequest? Antigravity(AntigravityCall call, string scheme, int port, string? token, string userAgent)
-    {
-        if (scheme is not ("http" or "https") || port is < 1 or > 65535)
-        {
-            return null;
-        }
-
-        var name = call == AntigravityCall.Summary ? "RetrieveUserQuotaSummary" : "GetUserStatus";
-        var headers = new List<KeyValuePair<string, string>> { new("Connect-Protocol-Version", "1"), new("Content-Type", Json) };
-        if (!string.IsNullOrEmpty(token))
-        {
-            headers.Add(new("X-Codeium-Csrf-Token", token));
-        }
-
-        headers.Add(new("User-Agent", userAgent));
-        var body = call == AntigravityCall.Summary
-            ? """{"forceRefresh":true}"""u8.ToArray()
-            : """{"metadata":{"ideName":"antigravity","extensionName":"antigravity","ideVersion":"unknown","locale":"en"}}"""u8.ToArray();
-        return new QuotaHttpRequest(HttpMethod.Post,
-            new Uri($"{scheme}://{QuotaHosts.Loopback}:{port}/exa.language_server_pb.LanguageServerService/{name}"), headers, body);
-    }
 
     private static byte[] ProjectBody(string project)
     {

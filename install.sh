@@ -1,7 +1,7 @@
 #!/bin/sh
 # Agent Speed installer for macOS and Linux.
 #
-#   curl -fsSL https://raw.githubusercontent.com/zoefix/agent-speed/main/install.sh | sh
+#   curl -fsSL https://raw.githubusercontent.com/Kotor11/agent-speed/main/install.sh | sh
 #
 # Options (pass after `sh -s --`):
 #   --version vX.Y.Z   install a specific release instead of the latest
@@ -16,7 +16,7 @@
 
 set -eu
 
-REPO="zoefix/agent-speed"
+REPO="Kotor11/agent-speed"
 APP_NAME="Agent Speed"
 BUNDLE_ID="io.github.zoefix.agentspeed"
 ASSET="AgentSpeed-macOS.zip"

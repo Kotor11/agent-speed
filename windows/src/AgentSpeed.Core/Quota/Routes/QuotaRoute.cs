@@ -23,7 +23,7 @@ public enum QuotaRoute
 
 public static class QuotaRoutes
 {
-    public static IReadOnlyList<QuotaRoute> All { get; } = Enum.GetValues<QuotaRoute>();
+    public static IReadOnlyList<QuotaRoute> All { get; } = [.. Enum.GetValues<QuotaRoute>().Where(route => route != QuotaRoute.Antigravity)];
 
     public static SourceKind Source(this QuotaRoute route) => route switch
     {

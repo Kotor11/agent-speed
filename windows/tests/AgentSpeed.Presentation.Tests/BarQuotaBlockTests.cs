@@ -85,7 +85,7 @@ public class BarQuotaBlockTests
         Assert.Null((AppSettings.Default with { BarQuota = SourceKind.DeepSeek }).Validated().BarQuota);
         Assert.Equal(BarQuotaPercent.Used, (AppSettings.Default with { BarQuotaPercent = (BarQuotaPercent)7 }).Validated().BarQuotaPercent);
         Assert.Equal("off", BarQuotaSettings.Key(SourceKind.OpenCode));
-        Assert.Equal(["codex", "claudeCode", "claudeDesktop", "gemini", "antigravity", "workbuddy", "zcode", "kimi", "grokBuild", "droid", "devin",
+        Assert.Equal(["codex", "claudeCode", "claudeDesktop", "gemini", "workbuddy", "zcode", "kimi", "grokBuild", "droid", "devin",
             "qoder", "qoderCli"], QuotaSettings.Sources.Select(s => BarQuotaSettings.Key(s)));
         Assert.All(QuotaSettings.Sources, s => Assert.Equal(s, BarQuotaSettings.Parse(BarQuotaSettings.Key(s))));
     }

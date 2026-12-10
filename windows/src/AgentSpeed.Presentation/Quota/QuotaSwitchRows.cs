@@ -18,7 +18,6 @@ public static class QuotaSwitchRows
     {
         LocationFolder.GrokBuild => [QuotaRoute.GrokBuild, QuotaRoute.GrokBuildLive],
         LocationFolder.Devin => [QuotaRoute.Devin],
-        LocationFolder.Antigravity => [QuotaRoute.Antigravity],
         LocationFolder.Kimi => [QuotaRoute.Kimi],
         LocationFolder.Gemini => [QuotaRoute.Gemini],
         LocationFolder.Droid => [QuotaRoute.Droid],

@@ -14,11 +14,14 @@ public sealed class QuotaPhaseTwoSettingsTests
     public void DefaultsFollowTheRouteTable()
     {
         var quota = QuotaSettings.Default;
-        Assert.True(quota.GrokBuild && quota.Devin && quota.Antigravity && quota.Kimi && quota.Gemini && quota.Droid);
+        Assert.True(quota.GrokBuild && quota.Devin && quota.Kimi && quota.Gemini && quota.Droid);
+        var legacy = SettingsSerializer.Deserialize("""{"quotaAntigravity":true}""");
+        Assert.False(legacy.ShowsQuota(SourceKind.Antigravity));
+        Assert.False(legacy.RemoteQuotaSwitches.Sources.Contains(SourceKind.Antigravity));
         Assert.False(quota.GrokBuildLive || quota.Zcode || quota.Qoder || quota.WorkBuddy);
         Assert.Equal(ZaiRegion.Global, quota.ZcodeRegion);
         Assert.Equal(
-            [QuotaRoute.GrokBuild, QuotaRoute.Devin, QuotaRoute.Antigravity, QuotaRoute.Kimi, QuotaRoute.Gemini, QuotaRoute.Droid],
+            [QuotaRoute.GrokBuild, QuotaRoute.Devin, QuotaRoute.Kimi, QuotaRoute.Gemini, QuotaRoute.Droid],
             AppSettings.Default.QuotaRoutes.Order());
     }
 

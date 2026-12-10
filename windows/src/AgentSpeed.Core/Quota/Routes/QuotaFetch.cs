@@ -42,7 +42,6 @@ internal sealed class FetchResult(QuotaRoute route, QuotaFingerprint credential,
     /// <summary>Gemini: the project learned for this token (<c>Learned</c> false when none was asked).</summary>
     public (bool Learned, string? Project) GeminiProject { get; set; }
 
-    public HashSet<int> ForgetTokens { get; } = [];
 
     /// <summary>The service's generation of the route when the plan was made; a forgotten route drops late results.</summary>
     public int Generation { get; set; }
@@ -156,91 +155,6 @@ internal sealed class GeminiFetch(QuotaFingerprint credential, string token, (bo
         else if (answer.Outcome == QuotaCadence.Outcome.Success)
         {
             result.Outcome = QuotaCadence.Outcome.Failure;
-        }
-
-        return result;
-    }
-}
-
-/// <summary>
-/// The servers' addresses in order, until one answers (QUOTAS 9.4); a 404 falls back to <c>GetUserStatus</c>. When none
-/// answers (or there is none), agy's usage report runs when given, and its outcome is the round's.
-/// </summary>
-internal sealed class AntigravityFetch(QuotaFingerprint credential, IReadOnlyList<AntigravityServer> servers, string userAgent, IAntigravityReport? report)
-    : FetchPlan(QuotaRoute.Antigravity, credential)
-{
-    protected override async Task<FetchResult> ExecuteAsync(IQuotaHttpTransport transport, Func<long> now, CancellationToken cancellationToken)
-    {
-        var result = new FetchResult(Route, Credential, QuotaCadence.Outcome.Failure);
-        var denied = false;
-        int? deniedStatus = null;
-        foreach (var server in servers)
-        {
-            foreach (var endpoint in server.Endpoints)
-            {
-                if (QuotaRequests.Antigravity(AntigravityCall.Summary, endpoint.Scheme, endpoint.Port, endpoint.Token, userAgent) is not { } summary)
-                {
-                    continue;
-                }
-
-                var answer = await AskAsync(summary, transport, now, cancellationToken).ConfigureAwait(false);
-                var call = AntigravityCall.Summary;
-                if (answer.Status == 404
-                    && QuotaRequests.Antigravity(AntigravityCall.Status, endpoint.Scheme, endpoint.Port, endpoint.Token, userAgent) is { } status)
-                {
-                    answer = await AskAsync(status, transport, now, cancellationToken).ConfigureAwait(false);
-                    call = AntigravityCall.Status;
-                }
-
-                using var body = answer.Body;
-                if (answer.Status is { } statusCode)
-                {
-                    result.StatusCode = statusCode;
-                }
-
-                if (answer.Outcome == QuotaCadence.Outcome.Denied)
-                {
-                    denied = true;
-                    deniedStatus ??= answer.Status;
-                    if (endpoint.Token is not null)
-                    {
-                        result.ForgetTokens.Add(server.Pid);
-                    }
-
-                    continue;
-                }
-
-                if (answer.Outcome != QuotaCadence.Outcome.Success || body is null)
-                {
-                    continue;
-                }
-
-                result.Outcome = QuotaCadence.Outcome.Success;
-                result.Windows = call == AntigravityCall.Summary ? AntigravitySummary.SummaryWindows(body.RootElement) : AntigravitySummary.StatusWindows(body.RootElement);
-                result.ObservedMs = answer.DateMs ?? answer.ArrivedMs;
-                return result;
-            }
-        }
-
-        if (report is not null)
-        {
-            var answer = await report.RunAsync(now, cancellationToken).ConfigureAwait(false);
-            result.StatusCode = null;
-            result.LogHost = "agy";
-            if (answer.Windows is { Count: > 0 } windows)
-            {
-                result.Outcome = QuotaCadence.Outcome.Success;
-                result.Windows = windows;
-                result.ObservedMs = answer.EndedMs;
-            }
-
-            return result;
-        }
-
-        if (denied)
-        {
-            result.Outcome = QuotaCadence.Outcome.Denied;
-            result.StatusCode = deniedStatus ?? result.StatusCode;
         }
 
         return result;

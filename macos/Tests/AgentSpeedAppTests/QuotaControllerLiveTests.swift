@@ -57,10 +57,6 @@ struct QuotaControllerLiveTests {
         func resetRefusals() {}
     }
 
-    struct NoServers: AntigravityLocating {
-        func servers() -> [AntigravityServer] { [] }
-    }
-
     /// A temporary home, no keychain, no browser, no process listing and a scripted transport.
     /// Counts keychain reads of the ZCode key.
     final class KeyReads: @unchecked Sendable {
@@ -87,7 +83,7 @@ struct QuotaControllerLiveTests {
     static func controller(_ folders: Folders, settings: AppSettings, vendors: Vendors = Vendors(), keys: KeyReads = KeyReads(),
                            browser: CountingBrowser = CountingBrowser()) -> QuotaController {
         let environment = QuotaVendorEnvironment(home: folders.url("home"), variables: [:], transport: vendors, userAgent: "AgentSpeed/test",
-                                                 zcodeKey: { keys.read() }, browser: browser, antigravity: NoServers())
+                                                 zcodeKey: { keys.read() }, browser: browser)
         let controller = QuotaController(settings: settings, store: SpeedStore(), traffic: TrafficStore(),
                                          data: folders.url("data"), claudeSettings: folders.url("claude/settings.json"),
                                          desktopFolder: folders.url("cache"), zcodeKeys: MemoryZcodeKeyStore(),

@@ -70,28 +70,4 @@ public enum QuotaRequests {
                                    QuotaHeader("User-Agent", browserUserAgent)],
                          body: Data("{}".utf8))
     }
-
-    public enum AntigravityCall: String, Sendable {
-        case summary = "RetrieveUserQuotaSummary"
-        case status = "GetUserStatus"
-
-        var body: Data {
-            switch self {
-            case .summary: Data(#"{"forceRefresh":true}"#.utf8)
-            case .status:
-                Data(#"{"metadata":{"ideName":"antigravity","extensionName":"antigravity","ideVersion":"unknown","locale":"en"}}"#.utf8)
-            }
-        }
-    }
-
-    /// Loopback only; the token is left out when there is none.
-    static func antigravity(_ call: AntigravityCall, scheme: String, port: Int, token: String?, userAgent: String) -> QuotaHTTPRequest? {
-        guard scheme == "http" || scheme == "https", (1...65535).contains(port),
-              let url = URL(string: "\(scheme)://\(QuotaHosts.loopback):\(port)/exa.language_server_pb.LanguageServerService/\(call.rawValue)")
-        else { return nil }
-        var headers = [QuotaHeader("Connect-Protocol-Version", "1"), QuotaHeader("Content-Type", json)]
-        if let token, !token.isEmpty { headers.append(QuotaHeader("X-Codeium-Csrf-Token", token)) }
-        headers.append(QuotaHeader("User-Agent", userAgent))
-        return QuotaHTTPRequest(.post, url, headers: headers, body: call.body)
-    }
 }

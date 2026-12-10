@@ -280,7 +280,7 @@ struct StatusItemQuotaTests {
         #expect(fresh.barQuota == nil)
         #expect(fresh.barQuotaPercent == .used)
         for (stored, choice) in [("off", SourceKind?.none), ("codex", .codex), ("claudeCode", .claudeCode),
-                                 ("qoderCli", .qoderCli), ("workbuddy", .workbuddy), ("opencode", nil), ("sparkles", nil),
+                                 ("qoderCli", .qoderCli), ("workbuddy", .workbuddy), ("antigravity", nil), ("opencode", nil), ("sparkles", nil),
                                  ("", nil)] {
             defaults.set(stored, forKey: "barQuota")
             #expect(AppSettings(defaults: defaults).barQuota == choice, "\(stored)")
@@ -288,12 +288,12 @@ struct StatusItemQuotaTests {
         defaults.set("half", forKey: "barQuotaPercent")
         #expect(AppSettings(defaults: defaults).barQuotaPercent == .used)
         let settings = AppSettings(defaults: defaults)
-        settings.barQuota = .antigravity
+        settings.barQuota = .kimi
         settings.barQuotaPercent = .remaining
-        #expect(defaults.string(forKey: "barQuota") == "antigravity")
+        #expect(defaults.string(forKey: "barQuota") == "kimi")
         #expect(defaults.string(forKey: "barQuotaPercent") == "remaining")
         let reread = AppSettings(defaults: defaults)
-        #expect(reread.barQuota == .antigravity && reread.barQuotaPercent == .remaining)
+        #expect(reread.barQuota == .kimi && reread.barQuotaPercent == .remaining)
         reread.barQuota = nil
         #expect(defaults.string(forKey: "barQuota") == "off")
     }
@@ -302,7 +302,7 @@ struct StatusItemQuotaTests {
         let l10n = Localizer(preference: .zhHant)
         #expect(l10n("settings.bar.quota") == "顯示額度")
         #expect(BarQuotaPercent.allCases.map { l10n($0.titleKey) } == ["已用", "剩餘"])
-        #expect(QuotaController.sources.count == 13, "every quota source is offered")
+        #expect(QuotaController.sources.count == 12, "every quota source is offered")
     }
 
     // MARK: With the other blocks

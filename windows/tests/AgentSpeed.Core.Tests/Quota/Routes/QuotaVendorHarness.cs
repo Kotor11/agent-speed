@@ -38,21 +38,6 @@ internal sealed class FakeBrowser : IBrowserSessionReader
     public void ResetRefusals() => Resets++;
 }
 
-internal sealed class FakeLocator : IAntigravityLocator
-{
-    public List<AntigravityServer> Found { get; } = [];
-
-    public int Calls { get; private set; }
-
-    public bool AgyRuns { get; set; }
-
-    public IReadOnlyList<AntigravityServer> Servers()
-    {
-        Calls++;
-        return [.. Found];
-    }
-}
-
 /// <summary>A temporary home with each agent's sign-in, a clock, and every outside seam of the vendor service counted.</summary>
 internal sealed class QuotaVendorHarness : IDisposable
 {
@@ -63,7 +48,7 @@ internal sealed class QuotaVendorHarness : IDisposable
 
     private static int _stamps;
 
-    public QuotaVendorHarness(IQuotaHttpTransport? transport = null, IAntigravityReport? report = null)
+    public QuotaVendorHarness(IQuotaHttpTransport? transport = null)
     {
         Home = Path.Combine(Path.GetTempPath(), "agentspeed-quota-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(Home);
@@ -86,8 +71,6 @@ internal sealed class QuotaVendorHarness : IDisposable
             TimeZone = () => TimeZoneInfo.Utc,
             ZcodeKey = Keys.Read,
             Browser = Browser,
-            Antigravity = Locator,
-            AntigravityReport = report,
             Now = () => Now,
         });
     }
@@ -108,7 +91,6 @@ internal sealed class QuotaVendorHarness : IDisposable
 
     public FakeBrowser Browser { get; } = new();
 
-    public FakeLocator Locator { get; } = new();
 
     public QuotaVendorService Service { get; }
 

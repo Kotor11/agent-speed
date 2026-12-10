@@ -37,8 +37,10 @@ struct QuotaPhaseTwoTests {
         let suite = "QuotaPhaseTwoTests.defaults.\(UUID().uuidString)"
         let defaults = UserDefaults(suiteName: suite)!
         defaults.removePersistentDomain(forName: suite)
+        defaults.set(true, forKey: "quotaAntigravity")
         let settings = AppSettings(defaults: defaults)
-        #expect(settings.quotaRoutes == [.grokBuild, .devin, .antigravity, .kimi, .gemini, .droid])
+        #expect(!settings.showsQuota(.antigravity))
+        #expect(settings.quotaRoutes == [.grokBuild, .devin, .kimi, .gemini, .droid])
         #expect(!settings.quotaGrokBuildLive && !settings.quotaZcode && !settings.quotaQoder && !settings.quotaWorkBuddy)
         #expect(settings.quotaZcodeRegion == .global)
         settings.quotaGrokBuildLive = true
@@ -50,7 +52,7 @@ struct QuotaPhaseTwoTests {
         #expect(reloaded.showsQuota(.qoderCli) && reloaded.showsQuota(.qoder))
         reloaded.quotaGrokBuild = false
         #expect(!reloaded.quotaRoutes.contains(.grokBuildLive))
-        #expect(reloaded.remoteQuotaSwitches.sources == [.codex, .antigravity, .kimi, .gemini, .droid])
+        #expect(reloaded.remoteQuotaSwitches.sources == [.codex, .kimi, .gemini, .droid])
         #expect(!reloaded.remoteQuotaSwitches.grokLive)
         #expect(defaults.dictionaryRepresentation().keys.allSatisfy { !$0.lowercased().contains("zcodekey") })
     }
