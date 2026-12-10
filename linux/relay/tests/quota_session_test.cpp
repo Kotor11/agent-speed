@@ -74,7 +74,8 @@ std::optional<std::string> vendorAnswer(const std::string& request) {
 class FakeLocator final : public quota::AntigravityLocator {
 public:
     std::vector<quota::AntigravityServer> list;
-    std::vector<quota::AntigravityServer> servers() override { return list; }
+    int reads = 0;
+    std::vector<quota::AntigravityServer> servers() override { ++reads; return list; }
 };
 
 class Rig {
@@ -263,15 +264,10 @@ std::string codexRateLimits(const std::string& plan) {
 
 TEST(RelayQuotaSession, VendorFixturesThroughTheRelaysReadersAndClient) {
     StubServer vendors(vendorAnswer, &pki().leaf);
-    StubServer language([](const std::string& request) -> std::optional<std::string> {
-        if (requestLine(request).find("RetrieveUserQuotaSummary") != std::string::npos) return answer(200, body("antigravity"));
-        return answer(404, "{}");
-    }, &pki().selfSigned);
     Rig rig;
     rig.writeCredentials();
     rig.routeTo(vendors.port());
-    rig.antigravity->list = {quota::antigravityServer(4242, {{"https", language.port(), std::string("csrf-1")}})};
-    const std::set<SourceKind> sources = {SourceKind::GrokBuild, SourceKind::Kimi, SourceKind::Gemini, SourceKind::Droid, SourceKind::Antigravity};
+    const std::set<SourceKind> sources = {SourceKind::GrokBuild, SourceKind::Kimi, SourceKind::Gemini, SourceKind::Droid};
     rig.running = sources;
     rig.start(sources);
     rig.configure(sources, true, true, fixtureSalt());
@@ -287,7 +283,6 @@ TEST(RelayQuotaSession, VendorFixturesThroughTheRelaysReadersAndClient) {
     quota2_test::expectWindows(rig.last(SourceKind::Droid)->snapshot.windows, vendorCase("droid")["expected"]);
     // The live answer is newer than the log's line (QUOTAS 9.2: the newer wins).
     quota2_test::expectWindows(rig.last(SourceKind::GrokBuild)->snapshot.windows, vendorCase("grokApi")["expected"]);
-    quota2_test::expectWindows(rig.last(SourceKind::Antigravity)->snapshot.windows, vendorCase("antigravity")["expected"]);
     for (const auto source : sources) {
         SCOPED_TRACE(std::string(sourceId(source)));
         expectHealthy(*rig.last(source));
@@ -314,30 +309,21 @@ TEST(RelayQuotaSession, VendorFixturesThroughTheRelaysReadersAndClient) {
     const auto& quotaRequest = byLine["POST /v1internal:retrieveUserQuota HTTP/1.1"];
     EXPECT_EQ(headerOf(quotaRequest, "Authorization"), "Bearer gemini-token");
     EXPECT_EQ(quotaRequest.substr(quotaRequest.find("\r\n\r\n") + 4), R"({"project":"proj-123"})");
-    ASSERT_EQ(language.requests().size(), 1u);
-    EXPECT_EQ(headerOf(language.requests()[0], "X-Codeium-Csrf-Token"), "csrf-1");
-    EXPECT_EQ(headerOf(language.requests()[0], "Host"), "127.0.0.1:" + std::to_string(language.port()));
     for (const auto& request : vendors.requests()) EXPECT_EQ(request.find("never"), std::string::npos) << "a refresh token is never sent";
 }
 
-TEST(RelayQuotaSession, LegacyAnswersAndTheLanguageServersStatusCall) {
+TEST(RelayQuotaSession, LegacyConfigReadsKimiWithoutLookingForAntigravity) {
     StubServer vendors([](const std::string&) { return answer(200, body("kimiLegacy")); }, &pki().leaf);
-    StubServer language([](const std::string& request) -> std::optional<std::string> {
-        if (requestLine(request).find("GetUserStatus") != std::string::npos) return answer(200, body("antigravityStatus"));
-        return answer(404, "{}");
-    }, nullptr);
     Rig rig;
     rig.writeCredentials();
     rig.routeTo(vendors.port());
-    rig.antigravity->list = {quota::antigravityServer(7, {{"http", language.port(), std::nullopt}})};
     rig.running = {SourceKind::Kimi, SourceKind::Antigravity};
     rig.start(rig.running);
     rig.configure(rig.running, true);
-    ASSERT_TRUE(rig.runUntil([&] { return rig.hasWindows(SourceKind::Kimi) && rig.hasWindows(SourceKind::Antigravity); })) << rig.dump();
+    ASSERT_TRUE(rig.runUntil([&] { return rig.hasWindows(SourceKind::Kimi); })) << rig.dump();
     quota2_test::expectWindows(rig.last(SourceKind::Kimi)->snapshot.windows, vendorCase("kimiLegacy")["expected"]);
-    quota2_test::expectWindows(rig.last(SourceKind::Antigravity)->snapshot.windows, vendorCase("antigravityStatus")["expected"]);
-    ASSERT_EQ(language.requests().size(), 2u);
-    EXPECT_EQ(headerOf(language.requests()[0], "X-Codeium-Csrf-Token"), "");
+    EXPECT_FALSE(rig.last(SourceKind::Antigravity));
+    EXPECT_EQ(rig.antigravity->reads, 0);
 }
 
 TEST(RelayQuotaSession, GrokBuildsLogNeedsNoNetwork) {

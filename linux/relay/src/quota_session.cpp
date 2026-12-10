@@ -118,6 +118,8 @@ void QuotaSession::setConfig(const QuotaConfig& config) {
     QuotaConfig active = config;
     active.sources.clear();
     for (const auto source : config.sources) {
+        // Older clients may still request Antigravity quotas. Keep its session metrics independent.
+        if (source == SourceKind::Antigravity) continue;
         if (enabled_.contains(source) && remote::quotas::hostReads(source)) active.sources.insert(source);
     }
     config_ = active;

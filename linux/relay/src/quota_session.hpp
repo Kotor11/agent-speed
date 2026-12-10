@@ -31,7 +31,7 @@ class ProcessReader;
 }
 
 // REMOTE 11 on the host: what the app's quota config asks for, read with the CLI routes of QUOTAS (Codex's rollouts,
-// the host's Claude Code bridge and usage cache, Grok Build's log and live request, Antigravity's loopback server,
+// the host's Claude Code bridge and usage cache, Grok Build's log and live request,
 // Kimi, Gemini and Droid with the host's own sign-ins) and sent as `quota`, `quotaRemoved` and `quotaBridge` lines.
 // Nothing is read for a source that is not in the config's `sources` and enabled in `start`, and nothing asks the
 // network unless the config's `network` is on. Codex's and Claude Code's lines carry their account key (with the
