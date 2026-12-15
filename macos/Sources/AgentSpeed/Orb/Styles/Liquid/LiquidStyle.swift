@@ -384,6 +384,16 @@ final class LiquidStyle: OrbStyleRenderer {
             let amplitude = ripple.amplitude * s * exp(-tau / 0.75)
             uniforms.setRipple(index, SIMD4(Float(Double(center.x) + ripple.x), Float(0.42 * s * tau), Float(amplitude), 1))
         }
+        // Let the native material form the moving pool itself. Retain the uniforms for
+        // the submerged readout and a fine, neutral meniscus on the same wave.
+        if frame.content.usesGlassWater {
+            scene.glassWaterAlpha = Double(alpha)
+            uniforms.meniscus = SIMD4(1, 1, 1, (contrast ? 0.82 : 0.55) * alpha)
+            uniforms.meniscusGeom = SIMD4(Float(max(0.7, 0.005 * s)), 1, 0, 0)
+            scene.liquid = uniforms
+            scene.addLiquid(mode: 1)
+            return
+        }
         uniforms.liquid = Self.vector(tint, Float(min(1, bodyAlpha)) * alpha)
         let deep = dark ? tint.darkened(0.62) : tint.darkened(0.14)
         uniforms.deep = Self.vector(deep, Float(min(1, bodyAlpha + 0.2)) * alpha)

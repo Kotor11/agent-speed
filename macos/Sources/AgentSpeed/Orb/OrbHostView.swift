@@ -32,7 +32,36 @@ final class OrbHostView: NSView {
     /// Called when the effective appearance changes (light / dark body and tokens).
     var onAppearanceChange: ((Bool) -> Void)?
 
-    let blurView = OrbBlurView(frame: .zero)
+    let blurView = OrbBackdrop.make()
+    private(set) var waterView: NSView?
+    func updateWater(_ u: OrbLiquidUniforms, scale: CGFloat, alpha: Double?) {
+        #if compiler(>=6.2)
+        if #available(macOS 26.0, *) {
+            guard let alpha, !blurHidden, hitShape == .disc else {
+                waterView?.isHidden = true
+                return
+            }
+            let shape = OrbWaterShape(u, scale: scale)
+            let water: NSHostingView<OrbGlassWater>
+            if let existing = waterView as? NSHostingView<OrbGlassWater> {
+                water = existing
+                if water.rootView.shape != shape { water.rootView = OrbGlassWater(shape: shape) }
+            } else {
+                water = NSHostingView(rootView: OrbGlassWater(shape: shape))
+                water.sizingOptions = []
+                water.safeAreaRegions = []
+                water.frame = bounds
+                water.autoresizingMask = [.width, .height]
+                water.setAccessibilityElement(false)
+                addSubview(water, positioned: .below, relativeTo: canvas)
+                waterView = water
+            }
+            water.alphaValue = blurView.alphaValue * alpha
+            water.isHidden = false
+        }
+        #endif
+    }
+
     let canvas = OrbCanvasView(frame: .zero)
     private let bodyView: NSHostingView<OrbBody>
     private(set) var discDiameter: CGFloat
@@ -62,6 +91,7 @@ final class OrbHostView: NSView {
         addSubview(blurView)
         addSubview(bodyView)
         addSubview(canvas)
+        updateBackdropVisibility()
         highlightLayer.fillColor = nil
         highlightLayer.lineWidth = 2
         highlightLayer.opacity = 0
@@ -227,15 +257,23 @@ final class OrbHostView: NSView {
     func setHitShape(_ shape: OrbHitShape) {
         guard shape != hitShape else { return }
         hitShape = shape
-        blurView.isHidden = shape != .disc || blurHidden
-        bodyView.isHidden = shape != .disc
+        updateBackdropVisibility()
         updateBlurFrame()
         if isHighlighted { updateHighlightPath() }
     }
 
     /// Reduce Transparency hides the blur; the character style hides it regardless.
     var blurHidden = false {
-        didSet { blurView.isHidden = hitShape != .disc || blurHidden }
+        didSet { updateBackdropVisibility() }
+    }
+
+    private func updateBackdropVisibility() {
+        let disc = hitShape == .disc
+        blurView.isHidden = !disc || blurHidden
+        if !disc || blurHidden { waterView?.isHidden = true }
+        // The native material supplies the lens, rim and shading. Keep the drawn disc
+        // for older systems and as the opaque Reduce Transparency fallback.
+        bodyView.isHidden = !disc || (!blurHidden && OrbBackdrop.usesLiquidGlass(blurView))
     }
 
     private func discRect(scale: CGFloat) -> NSRect {

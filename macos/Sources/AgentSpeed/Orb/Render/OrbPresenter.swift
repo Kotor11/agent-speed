@@ -39,6 +39,10 @@ final class OrbPresenter {
         didSet { refreshContent() }
     }
 
+    var onGlassWater: ((OrbLiquidUniforms, CGFloat, Double?) -> Void)? {
+        didSet { refreshContent() }
+    }
+
     private weak var model: AppModel?
     private var loops: [ObservationLoop] = []
 
@@ -56,6 +60,7 @@ final class OrbPresenter {
             guard let self, let model = self.model else { return }
             OrbSceneBuilder.build(into: &scene, content: self.content, animator: self.animator, model: model, feed: self.feed,
                                   canvasSide: size.width, scale: scale, time: time, contentScale: self.hoverScale)
+            self.onGlassWater?(scene.liquid, scene.contentScale, scene.glassWaterAlpha)
         }
         canvas.onFrame = { [weak self] in self?.animator.reevaluate() }
         animator.attach(model: model, feed: feed, interaction: interaction)
@@ -91,6 +96,7 @@ final class OrbPresenter {
         guard let model else { return }
         var next = OrbContentBuilder.content(model: model, feed: feed, diameter: diameter, dark: dark, contrast: false,
                                              style: animator.style, showsReadout: true, theme: titleTheme?())
+        next.usesGlassWater = onGlassWater != nil && !next.reduceTransparency
         contentAdjustment?(&next)
         _ = (feed.gauge.title, feed.gauge.previousTitle)
         content = next

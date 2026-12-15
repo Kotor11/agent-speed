@@ -95,6 +95,11 @@ final class OrbWindowController {
         self.host = host
         presenter = OrbPresenter(model: model, feed: runtime.feed, surface: .floating, style: runtime.config.style, diameter: diameter,
                                  dark: host.isDark, interaction: interaction, canvas: host.canvas)
+        if OrbBackdrop.usesLiquidGlass(host.blurView) {
+            presenter.onGlassWater = { [weak host] u, scale, alpha in
+                host?.updateWater(u, scale: scale, alpha: alpha)
+            }
+        }
         let orbID = runtime.id
         presenter.titleTheme = { [weak model] in
             guard let model else { return .preset(.vehicles) }
@@ -256,7 +261,10 @@ final class OrbWindowController {
         let hideBlur = model.accessibility.reduceTransparency
         let opacity = CGFloat(config.opacity)
         if host.blurHidden != hideBlur { host.blurHidden = hideBlur }
-        if host.blurView.alphaValue != opacity { host.blurView.alphaValue = opacity }
+        if host.blurView.alphaValue != opacity {
+            host.blurView.alphaValue = opacity
+            host.canvas.setNeedsFrame()
+        }
         let contrast = model.accessibility.increaseContrast
         let dark = presenter.dark
         let style = config.style

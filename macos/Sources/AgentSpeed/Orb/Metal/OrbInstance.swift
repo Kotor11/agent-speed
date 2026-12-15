@@ -290,6 +290,7 @@ struct OrbScene {
     private(set) var points: ContiguousArray<SIMD2<Float>> = []
     /// Parameters of the liquid volume when a `.liquid` pass is present.
     var liquid = OrbLiquidUniforms()
+    var glassWaterAlpha: Double?
     /// Parameters of the `led` fields when a `.ledField` pass is present, and the corona's body noise around the rim.
     var ledField = OrbLedFieldUniforms()
     var ledCoronaBody = ContiguousArray<Float>(repeating: 0.5, count: LedNoise.coronaSamples)
@@ -328,6 +329,7 @@ struct OrbScene {
 
     mutating func reset() {
         vehicle = nil
+        glassWaterAlpha = nil
         instances.removeAll(keepingCapacity: true)
         batches.removeAll(keepingCapacity: true)
         texts.removeAll(keepingCapacity: true)

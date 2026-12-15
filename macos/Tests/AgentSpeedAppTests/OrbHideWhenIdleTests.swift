@@ -1,6 +1,7 @@
 import AgentSpeedCore
 import AgentSpeedOrbModel
 import AppKit
+import SwiftUI
 import Testing
 @testable import AgentSpeed
 
@@ -93,6 +94,71 @@ struct OrbHideWhenIdleWindowTests {
             try await Task.sleep(for: .milliseconds(50))
         }
     }
+
+    @Test func floatingGlassTracksOpacityAndKeepsReadoutOpaque() throws {
+        let stage = Self.stage()
+        defer { stage.window.close() }
+        let host = stage.window.host
+        for opacity in [0.4, 1.0, 0.5] {
+            stage.edit { $0.setOpacity(opacity, of: $1) }
+            #expect(abs(host.blurView.alphaValue - opacity) < 0.001)
+            #expect(host.canvas.alphaValue == 1)
+        }
+
+        let drawnBody = try #require(host.subviews.compactMap { $0 as? NSHostingView<OrbBody> }.first)
+        host.blurHidden = false
+        #expect(!host.blurView.isHidden)
+        #if compiler(>=6.2)
+        if #available(macOS 26.0, *) {
+            let glass = try #require(host.blurView as? NSGlassEffectView)
+            host.setDisc(diameter: 160, hoverScale: 1.03)
+            #expect(abs(glass.cornerRadius - 82.4) < 0.01)
+            #expect(drawnBody.isHidden)
+        } else {
+            #expect(host.blurView is NSVisualEffectView && !drawnBody.isHidden)
+        }
+        #endif
+        host.blurHidden = true
+        #expect(host.blurView.isHidden && !drawnBody.isHidden)
+        host.setHitShape(.character)
+        host.blurHidden = false
+        #expect(host.blurView.isHidden && drawnBody.isHidden)
+        host.setHitShape(.disc)
+        #expect(!host.blurView.isHidden && !host.canvas.isHidden)
+    }
+
+    #if compiler(>=6.2)
+    @Test func glassWaterClipsToTheAnimatedSurfaceAndObeysOrbOpacity() throws {
+        guard #available(macOS 26.0, *) else { return }
+        let stage = Self.stage { orbs, id in orbs.setStyle(.liquid, of: id) }
+        defer { stage.window.close() }
+        let host = stage.window.host
+        var scene = OrbScene(capacity: 2048)
+        let build = try #require(host.canvas.sceneProvider)
+        stage.window.presenter.contentAdjustment = { $0.reduceTransparency = false; $0.usesGlassWater = true }
+        host.blurHidden = false
+        for opacity in [0.4, 1.0] {
+            stage.edit { $0.setOpacity(opacity, of: $1) }
+            build(&scene, host.bounds.size, 2, Clock.now)
+            let water = try #require(host.waterView)
+            #expect(!water.isHidden && abs(water.alphaValue - opacity) < 0.001)
+            #expect(host.canvas.alphaValue == 1)
+            #expect(scene.glassWaterAlpha == 1 && scene.liquid.deep.w == 0)
+        }
+        var u = OrbLiquidUniforms()
+        u.frame = SIMD4(64, 64, 100, 45.5)
+        u.surface = SIMD4(84, 0, 0, 0)
+        let rect = CGRect(x: 0, y: 0, width: 128, height: 128)
+        let low = OrbWaterShape(u, scale: 1).path(in: rect)
+        #expect(low.contains(CGPoint(x: 64, y: 90)) && !low.contains(CGPoint(x: 64, y: 78)))
+        #expect(!low.contains(CGPoint(x: 105, y: 102)))
+        u.surface.x = 56
+        #expect(OrbWaterShape(u, scale: 1).path(in: rect).contains(CGPoint(x: 64, y: 78)))
+        stage.window.presenter.contentAdjustment = { $0.reduceTransparency = true; $0.usesGlassWater = false }
+        build(&scene, host.bounds.size, 2, Clock.now)
+        #expect(host.waterView?.isHidden == true && scene.glassWaterAlpha == nil && scene.liquid.deep.w > 0)
+    }
+    #endif
 
     // MARK: Hiding
 

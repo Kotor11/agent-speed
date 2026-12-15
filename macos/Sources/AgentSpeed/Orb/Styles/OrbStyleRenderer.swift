@@ -7,6 +7,7 @@ struct OrbContent {
     var diameter: CGFloat
     var tokens: OrbTokens
     var increaseContrast: Bool
+    var usesGlassWater = false
     var reduceTransparency = false
     var unit: String
     /// The speed title (DESIGN section 1) and the one it replaces while the label slides.
